@@ -63,6 +63,6 @@
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "typescript-eslint": "^8.72.2",
     "uuid": "^14.0.3",
-    "vite": "^8.3.8"
+    "vite": "^8.4.0"
   }
 }
