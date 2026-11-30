@@ -53,7 +53,7 @@
     "svelte-check": "^4.7.8",
     "svelte-eslint-parser": "^1.10.1",
     "svelte-fa": "^4.0.4",
-    "svelte-highlight": "7.23.2",
+    "svelte-highlight": "7.27.1",
     "svelte-local-storage-store": "^0.6.4",
     "svelte-modals": "^2.0.1",
     "svelte-spa-router": "^5.1.1",
