@@ -51,7 +51,7 @@
     "stacking-order": "^2.0.0",
     "svelte": "^5.57.3",
     "svelte-check": "^4.7.8",
-    "svelte-eslint-parser": "^1.10.1",
+    "svelte-eslint-parser": "^1.12.0",
     "svelte-fa": "^4.0.4",
     "svelte-highlight": "7.23.2",
     "svelte-local-storage-store": "^0.6.4",
