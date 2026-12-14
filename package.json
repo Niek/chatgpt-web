@@ -31,7 +31,7 @@
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tauri-apps/cli": "^2.13.0",
     "@tsconfig/svelte": "^5.0.9",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "bulma": "^1.0.4",
     "bulma-prefers-dark": "^0.1.0-beta.1",
     "copy-to-clipboard": "^4.0.2",
