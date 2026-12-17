@@ -143,7 +143,8 @@ export const imageRequest = async (
   }
   chatRequest.updating = true
   chatRequest.updatingMessage = 'Generating Image...'
-  const imageModel = resolveImageModel(providerId, chatSettings.imageGenerationModel)
+  const apiBase = getApiBase()
+  const imageModel = resolveImageModel(providerId, chatSettings.imageGenerationModel, apiBase)
   if (!imageModel) {
     chatResponse.updateFromError(`Choose an image model for ${provider.name}.`)
     return chatResponse
@@ -172,7 +173,7 @@ export const imageRequest = async (
   }
 
   try {
-    const response = await fetch(joinApiUrl(getApiBase(), endpoint), fetchOptions)
+    const response = await fetch(joinApiUrl(apiBase, endpoint), fetchOptions)
     if (!response.ok) await chatRequest.handleError(response)
 
     const json = await response.json() as ResponseImageGeneration
