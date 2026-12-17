@@ -43,7 +43,7 @@ The setup screen has presets for:
 
 Anthropic's compatibility layer is intended primarily for testing and comparison. Some OpenAI request fields are ignored or translated; see [Anthropic's compatibility documentation](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk) for the current limitations.
 
-Image generation is available for providers with a compatible image endpoint. ChatGPT-web automatically uses the provider default, such as `gpt-image-2` for OpenAI, `grok-imagine-image-quality` for xAI, or `gemini-2.5-flash-image` for Google Gemini. The chat setting can override that default; providers without a known default require an explicit model ID.
+Image generation is available for providers with a compatible image endpoint. ChatGPT-web automatically uses the provider default, such as `gpt-image-2.6-flare` for OpenAI, `grok-imagine-image-quality` for xAI, or `gemini-2.5-flash-image` for Google Gemini. The chat setting can override that default; providers without a known default require an explicit model ID.
 
 ## Development and Building
 
