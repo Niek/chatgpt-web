@@ -1,7 +1,7 @@
 <script context="module" lang="ts">
     import { applyProfile } from './Profiles.svelte'
     import { get } from 'svelte/store'
-    import { apiKeyStorage, getChatSettings, getGlobalSettings, getProviderId, setGlobalSettingValueByKey } from './Storage.svelte'
+    import { apiKeyStorage, getApiBase, getChatSettings, getGlobalSettings, getProviderId, setGlobalSettingValueByKey } from './Storage.svelte'
     import { faArrowDown91, faArrowDownAZ, faCheck, faThumbTack } from '@fortawesome/free-solid-svg-icons/index'
 // Setting definitions
 
@@ -20,12 +20,12 @@ import {
 } from './Types.svelte'
 import { getChatModelOptions, getModelDetail, getTokens } from './Models.svelte'
 import { getImageEndpoint } from './ApiUtil.svelte'
-import { getProvider } from './providers/openai/providers'
+import { resolveImageModel } from './providers/openai/providers'
 
 const getImageModelHelp = (): string => {
-  const provider = getProvider(getProviderId())
-  return provider.image?.suggestedModel
-    ? `Optional override. Blank uses <code>${provider.image.suggestedModel}</code>.`
+  const model = resolveImageModel(getProviderId(), '', getApiBase())
+  return model
+    ? `Optional override. Blank uses <code>${model}</code>.`
     : 'Enter an image model ID from your provider. Blank disables image generation.'
 }
 
@@ -384,7 +384,7 @@ const summarySettings: ChatSetting[] = [
         header: getImageModelHelp,
         headerClass: 'is-info',
         title: 'Optionally override the provider default, then prompt an image with: show me an image of ...',
-        placeholder: () => getProvider(getProviderId()).image?.suggestedModel || 'Image model ID',
+        placeholder: () => resolveImageModel(getProviderId(), '', getApiBase()) || 'Image model ID',
         hide: () => !getImageEndpoint(getProviderId()),
         type: 'text'
       }

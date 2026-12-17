@@ -37,7 +37,7 @@ export const providers: Provider[] = [
     endpoints: openAiEndpoints,
     image: {
       endpoint: '/v1/images/generations',
-      suggestedModel: 'gpt-image-2'
+      suggestedModel: 'gpt-image-2.6-flare'
     },
     documentationUrl: 'https://platform.openai.com/docs/api-reference',
     apiKeyUrl: 'https://platform.openai.com/api-keys'
@@ -146,10 +146,17 @@ export const getProvider = (providerId: ProviderId): Provider => {
   return providerLookup[providerId] || providerLookup.openai
 }
 
-export const resolveImageModel = (providerId: ProviderId, configuredModel = ''): string => {
+export const resolveImageModel = (providerId: ProviderId, configuredModel = '', apiBase = getProvider(providerId).apiBase): string => {
   const imageProvider = getProvider(providerId).image
   if (!imageProvider) return ''
-  return configuredModel.trim() || imageProvider.suggestedModel || ''
+  const override = configuredModel.trim()
+  if (override) return override
+  const base = normalizeApiBase(apiBase)
+  // A custom gateway can use the OpenAI preset without serving OpenAI's new model.
+  if (providerId === 'openai' && base !== 'https://api.openai.com' && base !== 'https://api.openai.com/v1') {
+    return 'gpt-image-2'
+  }
+  return imageProvider.suggestedModel || ''
 }
 
 export const normalizeApiBase = (apiBase: string): string => {

@@ -12,7 +12,7 @@
     import { cleanContent, mergeProfileFields, prepareSummaryPrompt } from './Profiles.svelte'
     import { countMessageTokens, countPromptTokens, getModelMaxTokens } from './Stats.svelte'
     import type { Chat, ChatCompletionOpts, ChatSettings, Message, Model, Request } from './Types.svelte'
-    import { deleteMessage, getChatSettingValueNullDefault, getProviderId, insertMessages, addError, currentChatMessages, getMessages, updateMessages, deleteSummaryMessage, getChat } from './Storage.svelte'
+    import { deleteMessage, getChatSettingValueNullDefault, getApiBase, getProviderId, insertMessages, addError, currentChatMessages, getMessages, updateMessages, deleteSummaryMessage, getChat } from './Storage.svelte'
     import { scrollToBottom, scrollToMessage } from './Util.svelte'
     import { getDefaultModel, getRequestSettingList } from './Settings.svelte'
     import { v4 as uuidv4 } from 'uuid'
@@ -96,7 +96,7 @@ export class ChatRequest {
           }
         }
 
-        if (resolveImageModel(getProviderId(), chatSettings.imageGenerationModel) && !opts.didSummary && !opts.summaryRequest && lastMessage?.role === 'user') {
+        if (resolveImageModel(getProviderId(), chatSettings.imageGenerationModel, getApiBase()) && !opts.didSummary && !opts.summaryRequest && lastMessage?.role === 'user') {
           const im = lastMessage.content.match(imagePromptDetect)
           if (im) {
             let n = parseInt((im[5] || '').toLowerCase().trim()
