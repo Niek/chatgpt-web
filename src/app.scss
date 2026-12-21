@@ -222,6 +222,10 @@ select option.is-default {
   right: 0.5rem;
 }
 
+.code-block > pre {
+  padding-top: 2.75rem;
+}
+
 /* Make menu stick on the left side */
 .menu {
   position: sticky;
