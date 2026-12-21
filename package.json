@@ -46,7 +46,7 @@
     "sass": "^1.109.0",
     "stacking-order": "^2.0.0",
     "svelte": "^5.60.2",
-    "svelte-check": "^4.7.9",
+    "svelte-check": "^4.8.1",
     "svelte-eslint-parser": "^1.13.0",
     "svelte-fa": "^4.0.4",
     "svelte-highlight": "7.27.1",
