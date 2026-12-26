@@ -1,4 +1,4 @@
-export type ProviderId = 'openai' | 'anthropic' | 'xai' | 'gemini' | 'mistral' | 'apipie' | 'openrouter' | 'orcarouter' | 'custom'
+export type ProviderId = 'openai' | 'anthropic' | 'xai' | 'gemini' | 'mistral' | 'apipie' | 'openrouter' | 'orcarouter' | 'martllm' | 'custom'
 
 export type ImageProvider = {
   endpoint: string
@@ -121,6 +121,14 @@ export const providers: Provider[] = [
     documentationUrl: 'https://docs.orcarouter.ai/'
   },
   {
+    id: 'martllm',
+    name: 'MartLLM',
+    apiBase: 'https://api.martllm.com',
+    endpoints: openAiEndpoints,
+    documentationUrl: 'https://martllm.com/docs',
+    apiKeyUrl: 'https://martllm.com/dashboard/keys'
+  },
+  {
     id: 'custom',
     name: 'Custom OpenAI-compatible',
     apiBase: '',
@@ -165,6 +173,7 @@ export const inferProviderId = (apiBase: string): ProviderId => {
   if (normalized.includes('apipie.ai')) return 'apipie'
   if (normalized.includes('openrouter.ai')) return 'openrouter'
   if (normalized.includes('api.orcarouter.ai')) return 'orcarouter'
+  if (normalized.includes('api.martllm.com')) return 'martllm'
   if (!normalized || normalized.includes('api.openai.com')) return 'openai'
   return 'custom'
 }
