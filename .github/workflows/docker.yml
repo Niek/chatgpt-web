@@ -18,9 +18,9 @@ jobs:
         run: |
           test "$(docker compose config --services)" = chatgpt_web
           docker compose --env-file .env.example --profile mock up --build -d
-          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:5173/ | grep '<title>ChatGPT-web</title>'
+          curl --retry 5 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:5173/ | grep '<title>ChatGPT-web</title>'
           curl -fsS http://127.0.0.1:5173/config.json | jq -e '.provider == "custom"'
-          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:5174/v1/models | jq -e '.data | length > 0'
+          curl --retry 5 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:5174/v1/models | jq -e '.data | length > 0'
       - if: always()
         run: docker compose --profile mock down
 

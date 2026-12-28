@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { after, before, test } from 'node:test'
+import { inflateSync } from 'node:zlib'
 import { createMockServer } from './server.mjs'
 
 const server = createMockServer()
@@ -52,7 +53,11 @@ test('markup fixtures and both image routes work without credentials', async () 
     const { data, usage } = await (await post(path, { n: 5 })).json()
     assert.equal(data.length, 4)
     assert.equal(usage.total_tokens, 5)
-    assert.equal(Buffer.from(data[0].b64_json, 'base64').toString('ascii', 1, 4), 'PNG')
+    const png = Buffer.from(data[0].b64_json, 'base64')
+    assert.equal(png.toString('ascii', 1, 4), 'PNG')
+    // The single IDAT chunk must decode to one unfiltered RGB pixel.
+    const start = png.indexOf('IDAT') + 4
+    assert.equal(inflateSync(png.subarray(start, start + png.readUInt32BE(start - 8))).length, 4)
   }
 })
 
