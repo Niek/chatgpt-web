@@ -43,7 +43,7 @@
     "globals": "^17.15.0",
     "gpt-tokenizer": "^4.1.2",
     "postcss": "^8.5.35",
-    "sass": "^1.109.0",
+    "sass": "^2.3.0",
     "stacking-order": "^2.0.0",
     "svelte": "^5.63.0",
     "svelte-check": "^4.8.2",
