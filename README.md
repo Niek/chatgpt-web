@@ -127,8 +127,6 @@ Install the [Tauri platform prerequisites](https://v2.tauri.app/start/prerequisi
 - `npm run tauri dev` starts Vite and the desktop app.
 - `npm run tauri build` builds the frontend and produces native packages under `src-tauri/target/release/bundle/`.
 
-Desktop packaging runs only on version tags. To prepare a release, update the version in `src-tauri/Cargo.toml`, refresh `src-tauri/Cargo.lock` with Cargo and push a matching `vX.Y.Z` tag. The workflow attaches macOS DMG, Windows NSIS and Linux Debian installers to a draft GitHub release for review. It does not configure distribution signing or notarization.
-
 ## Contributors
 
 <!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
