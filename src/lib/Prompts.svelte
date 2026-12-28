@@ -63,7 +63,7 @@
 {#if input}
   <div class="columns is-centered">
     <div class="column is-half">
-      <div class="prompt-picker">
+      <div class="dropdown is-block">
         <input
           type="search"
           class="button default-text is-fullwidth"
@@ -112,14 +112,12 @@
 {/if}
 
 <style>
-  .prompt-picker {
-    position: relative;
-  }
   input::placeholder {
     color: inherit;
   }
   #prompt-list {
     position: absolute;
+    margin-top: var(--bulma-dropdown-content-offset);
     width: 100%;
     z-index: 3;
     max-height: 60vh;
