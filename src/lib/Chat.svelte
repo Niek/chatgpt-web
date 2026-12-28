@@ -433,7 +433,7 @@
           onclick={() => suggestName()}
         >
           {#if suggestingFor === chat()}
-            <span class="is-loading"></span>
+            <span class="chat-spinner"></span>
           {:else}
             <Fa icon={faLightbulb} />
           {/if}
@@ -445,7 +445,7 @@
       {#if chatRequest.updating === true || $currentChatId === 0}
         <article class="message is-success assistant-message">
           <div class="message-body content">
-            <span class="is-loading"></span>
+            <span class="chat-spinner"></span>
             <span>{chatRequest.updatingMessage}</span>
           </div>
         </article>

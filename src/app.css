@@ -260,7 +260,7 @@ select option.is-default {
 }
 
 /* Loading chat messages */
-.is-loading {
+.chat-spinner {
   opacity: 0.5;
   width: 1.5rem;
   height: 1.5rem;
