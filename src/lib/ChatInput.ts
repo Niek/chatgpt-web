@@ -1,4 +1,15 @@
-import type { Message } from './Types'
+import type { ChatCompletionOpts, Message, Request } from './Types'
+
+export function buildChatRequest(
+  messages: Message[],
+  settings: Request,
+  { streaming, summaryRequest }: Pick<ChatCompletionOpts, 'streaming' | 'summaryRequest'>
+): Request {
+  const request = { ...settings, messages, stream: streaming }
+  // One choice is the API default. Some models reject even an explicit n=1.
+  if (streaming || summaryRequest || (request.n ?? 1) <= 1) delete request.n
+  return request
+}
 
 // Some IMEs report the confirming key as 229 after composition has already ended.
 export const isComposing = (event: KeyboardEvent) => event.isComposing || event.keyCode === 229

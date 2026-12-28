@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { canContinueReply, isComposing, shouldSendMessage, trimFifoHistory } from './ChatInput.ts'
+import {
+  buildChatRequest,
+  canContinueReply,
+  isComposing,
+  shouldSendMessage,
+  trimFifoHistory
+} from './ChatInput.ts'
 
 test('IME confirmation is distinct from ordinary Enter', () => {
   assert.equal(isComposing({ isComposing: true, keyCode: 13 }), true)
@@ -64,4 +70,27 @@ test('the optional send shortcut preserves newlines and IME confirmation', () =>
       assert.equal(shouldSendMessage({ ...enter, ...change }, false), false)
     }
   }
+})
+
+test('single replies, streams and title or summary requests omit n entirely', () => {
+  const model = 'gpt-6.2-sol'
+  const messages = [{ role: 'user', content: 'Hello' }]
+  for (const [streaming, summaryRequest, n] of [
+    [true, false, undefined],
+    [true, false, 3],
+    [false, true, 1],
+    [false, true, 3],
+    [true, true, 3],
+    [false, false, 1],
+    [false, false, undefined]
+  ]) {
+    const request = buildChatRequest(messages, { model, n }, { streaming, summaryRequest })
+    assert.deepEqual(request, { model, messages, stream: streaming })
+  }
+})
+
+test('ordinary non-streaming requests preserve an explicit multiple-choice count', () => {
+  const settings = { model: 'gpt-4o', n: 3 }
+  const request = buildChatRequest([], settings, { streaming: false })
+  assert.equal(request.n, 3)
 })
