@@ -162,6 +162,8 @@ export type GlobalSettings = {
   lastProfile: string | null
   defaultProfile: string
   hideSummarized: boolean
+  ctrlEnterToSend: boolean
+  autoTitleAfter: number
   chatSort: ChatSortOptions
   provider: import('./providers/openai/providers').ProviderId
   apiBase: string

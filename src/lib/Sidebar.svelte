@@ -15,12 +15,14 @@
   import { clickOutside } from 'svelte-use-click-outside'
   import { startNewChatWithWarning } from './Util'
   import { chatSortOptions, globalDefaults } from './Settings'
+  import { filterChats } from './ChatHistory'
   import { activeChatId } from './RouteState'
 
   const sortOption = $derived(
     chatSortOptions[$globalStorage.chatSort] || chatSortOptions[globalDefaults.chatSort]
   )
-  const sortedChats = $derived($chatsStorage.toSorted(sortOption.sortFn))
+  let search = $state('')
+  const sortedChats = $derived(filterChats($chatsStorage, search).toSorted(sortOption.sortFn))
   const hasModels = $derived($hasApiAccess)
 
   let showSortMenu = $state(false)
@@ -42,9 +44,24 @@
         <ChatOptionMenu chatId={$activeChatId} />
       </div>
     </div>
+    {#if $chatsStorage.length || search}
+      <div class="px-2 py-2">
+        <input
+          class="input"
+          type="search"
+          placeholder="Search chats"
+          aria-label="Search chat titles and messages"
+          bind:value={search}
+        />
+      </div>
+    {/if}
     <ul class="menu-list menu-expansion-list">
       {#if sortedChats.length === 0}
-        <li><span class="panel-block is-disabled">No chats yet...</span></li>
+        <li>
+          <span class="panel-block is-disabled">
+            {search.trim() ? 'No matching chats' : 'No chats yet...'}
+          </span>
+        </li>
       {:else}
         {#each sortedChats as chat, i (chat.id)}
           <ChatMenuItem

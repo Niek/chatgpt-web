@@ -70,6 +70,8 @@ export const scrollToMessage = (
   }
   const el = document.getElementById('message-' + uuid)
   if (el) {
+    const header = document.querySelector('.chat-header')
+    if (header && !bottom) offset = Math.max(offset, header.getBoundingClientRect().bottom + 10)
     scrollIntoViewWithOffset(el, offset, instant, bottom)
   } else {
     console.error("Can't find element with message ID", uuid)

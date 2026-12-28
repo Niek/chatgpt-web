@@ -94,6 +94,7 @@ export const fallbackModelDetail = {
 }
 
 export const chatModels: Record<string, ModelDetail> = {
+  'gpt-6.2-sol': pricedChatModel(2, 0.1, 10, 1050000),
   'gpt-6.1-sol': pricedChatModel(2, 0.1, 10, 1050000),
   'gpt-6-sol': pricedChatModel(2, 0.2, 10, 1050000),
   'gpt-6-astra': pricedChatModel(10, 1, 50, 1050000),

@@ -84,6 +84,8 @@ export const submitExitingPromptsNow = writable(false) // for them to go now.  W
 export const pinMainMenu = writable(false) // Show menu (for mobile use)
 export const continueMessage = writable('') //
 export const currentChatMessages = writable([] as Message[])
+// A reset keeps the chat object and ID. Track the new conversation without persisting it.
+export const chatSessions = writable(new WeakMap<Chat, symbol>())
 export const started = writable(false)
 export const currentChatId = writable(0)
 export const lastChatId = persisted('lastChatId', 0)
@@ -482,6 +484,7 @@ export const truncateFromMessage = (chatId: number, uuid: string) => {
 
 export const clearMessages = (chatId: number) => {
   clearImages(chatId, getMessages(chatId))
+  chatSessions.update((sessions) => sessions.set(getChat(chatId), Symbol()))
   setMessages(chatId, [])
 }
 

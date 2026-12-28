@@ -367,7 +367,7 @@
       </button>
       <hr class="dropdown-divider" />
       <a href="#/" class="dropdown-item" onclick={close}>
-        <span class="menu-icon"><Fa icon={faKey} /></span> API Setting
+        <span class="menu-icon"><Fa icon={faKey} /></span> API &amp; Chat Settings
       </a>
     </div>
   </div>
