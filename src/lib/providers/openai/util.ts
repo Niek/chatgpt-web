@@ -2,7 +2,7 @@ import { apiKeyStorage, getApiBase, getProviderId } from '../../Storage'
 import { get } from 'svelte/store'
 import type { ModelDetail } from '../../Types'
 import { getEndpointModels } from '../../ApiUtil'
-import { getProviderHeaders, joinApiUrl, normalizeApiBase, type ProviderId } from './providers'
+import { getProviderHeaders, joinApiUrl, type ProviderId } from './providers'
 
 type ResponseModels = {
   object?: string
@@ -36,7 +36,7 @@ const fetchModels = async ({
   apiBase,
   apiKey
 }: ProviderConnection): Promise<ResponseModels> => {
-  const response = await fetch(joinApiUrl(normalizeApiBase(apiBase), getEndpointModels(provider)), {
+  const response = await fetch(joinApiUrl(apiBase, getEndpointModels(provider, apiBase)), {
     method: 'GET',
     headers: getProviderHeaders(provider, apiKey)
   })

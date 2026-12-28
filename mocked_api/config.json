@@ -1,0 +1,4 @@
+{
+  "provider": "custom",
+  "apiBase": "http://localhost:5174"
+}

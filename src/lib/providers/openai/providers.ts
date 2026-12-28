@@ -161,7 +161,7 @@ const providerLookup = providers.reduce(
 )
 
 export const isProviderId = (value: unknown): value is ProviderId => {
-  return typeof value === 'string' && value in providerLookup
+  return typeof value === 'string' && Object.hasOwn(providerLookup, value)
 }
 
 export const getProvider = (providerId: ProviderId): Provider => {

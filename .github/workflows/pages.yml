@@ -26,6 +26,7 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run check
+      - run: npm test
       - run: npm run build:github
 
       - name: Upload Pages artifact

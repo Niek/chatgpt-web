@@ -4,10 +4,5 @@
   "singleQuote": true,
   "trailingComma": "none",
   "svelte": true,
-  "ignorePatterns": [
-    ".all-contributorsrc",
-    "mocked_api/models_response.json",
-    "src/awesome-chatgpt-prompts/",
-    "src-tauri/"
-  ]
+  "ignorePatterns": [".all-contributorsrc", "src/awesome-chatgpt-prompts/", "src-tauri/"]
 }

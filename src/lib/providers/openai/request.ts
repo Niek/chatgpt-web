@@ -139,7 +139,8 @@ export const imageRequest = async (
   const prompt = opts.prompt || ''
   const providerId = getProviderId()
   const provider = getProvider(providerId)
-  const endpoint = getImageEndpoint(providerId)
+  const apiBase = getApiBase()
+  const endpoint = getImageEndpoint(providerId, apiBase)
   if (!endpoint) {
     chatResponse.updateFromError(`Image generation is not supported by ${provider.name}.`)
     return chatResponse
@@ -175,7 +176,7 @@ export const imageRequest = async (
   }
 
   try {
-    const response = await fetch(joinApiUrl(getApiBase(), endpoint), fetchOptions)
+    const response = await fetch(joinApiUrl(apiBase, endpoint), fetchOptions)
     if (!response.ok) await chatRequest.handleError(response)
 
     const json = (await response.json()) as ResponseImageGeneration

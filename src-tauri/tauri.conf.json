@@ -1,62 +1,43 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/schema.json",
+  "productName": "chatgpt-web-desktop",
+  "identifier": "nl.niek.chatgpt",
   "build": {
     "beforeBuildCommand": "npm run build",
     "beforeDevCommand": "npm run dev",
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5173"
   },
+  "app": {
+    "windows": [
+      {
+        "title": "ChatGPT-web Desktop app",
+        "width": 1024,
+        "height": 768
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self'",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' data: blob: https: http:",
+        "connect-src": "'self' ipc: http: https:",
+        "object-src": "'none'",
+        "base-uri": "'none'"
+      },
+      "devCsp": "default-src 'self'; connect-src 'self' ipc: http: https: ws://localhost:5173; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: http: https:"
+    }
+  },
   "bundle": {
     "active": true,
     "category": "DeveloperTool",
-    "copyright": "",
-    "targets": "all",
-    "externalBin": [],
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.icns",
       "icons/icon.ico"
-    ],
-    "windows": {
-      "certificateThumbprint": null,
-      "digestAlgorithm": "sha256",
-      "timestampUrl": ""
-    },
-    "longDescription": "",
-    "macOS": {
-      "entitlements": null,
-      "exceptionDomain": "",
-      "frameworks": [],
-      "providerShortName": null,
-      "signingIdentity": null
-    },
-    "resources": [],
-    "shortDescription": "",
-    "linux": {
-      "deb": {
-        "depends": []
-      }
-    }
-  },
-  "productName": "chatgpt-web-desktop",
-  "mainBinaryName": "chatgpt-web-desktop",
-  "version": "0.1.1",
-  "identifier": "nl.niek.chatgpt",
-  "plugins": {},
-  "app": {
-    "windows": [
-      {
-        "fullscreen": false,
-        "height": 768,
-        "resizable": true,
-        "title": "ChatGPT-web Desktop app",
-        "width": 1024
-      }
-    ],
-    "security": {
-      "csp": null
-    }
+    ]
   }
 }

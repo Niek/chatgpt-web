@@ -26,3 +26,5 @@ src-tauri/gen/
 *.sln
 *.sw?
 *.env
+.env.*
+!.env.example

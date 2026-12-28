@@ -2,6 +2,7 @@ import { applyProfile } from './Profiles'
 import { get } from 'svelte/store'
 import {
   apiKeyStorage,
+  getApiBase,
   getChatSettings,
   getGlobalSettings,
   getProviderId,
@@ -449,7 +450,7 @@ const summarySettings: ChatSetting[] = [
     title:
       'Optionally override the provider default, then prompt an image with: show me an image of ...',
     placeholder: () => getProvider(getProviderId()).image?.suggestedModel || 'Image model ID',
-    hide: () => !getImageEndpoint(getProviderId()),
+    hide: () => !getImageEndpoint(getProviderId(), getApiBase()),
     type: 'text'
   }
 ]

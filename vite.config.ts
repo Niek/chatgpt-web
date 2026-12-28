@@ -79,12 +79,8 @@ export default defineConfig(({ command }) => {
   } else {
     return {
       plugins,
-      server: {
-        allowedHosts: true
-      },
-      preview: {
-        allowedHosts: true
-      }
+      server: { port: 5173, strictPort: true },
+      preview: { strictPort: true }
     }
   }
 })

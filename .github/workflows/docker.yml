@@ -1,0 +1,60 @@
+name: Docker
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test the read-only web and mock containers
+        run: |
+          test "$(docker compose config --services)" = chatgpt_web
+          docker compose --env-file .env.example --profile mock up --build -d
+          curl --retry 5 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:5173/ | grep '<title>ChatGPT-web</title>'
+          curl -fsS http://127.0.0.1:5173/config.json | jq -e '.provider == "custom"'
+          curl --retry 5 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:5174/v1/models | jq -e '.data | length > 0'
+      - if: always()
+        run: docker compose --profile mock down
+
+  publish:
+    needs: smoke
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    concurrency: ghcr-main
+    steps:
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set lowercase image name
+        run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+      - uses: docker/build-push-action@v7
+        id: build
+        with:
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+      - name: Promote the current main image to latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          if [[ "$head" == "$GITHUB_SHA" ]]; then
+            docker buildx imagetools create --tag "$IMAGE:latest" "$IMAGE@$DIGEST"
+          else
+            echo "Skipping latest because main is now at $head"
+          fi

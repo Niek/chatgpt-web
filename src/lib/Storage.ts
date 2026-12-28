@@ -71,7 +71,9 @@ if (normalizedChats !== storedChats) chatsStorage.set(normalizedChats)
 
 export const latestModelMap = persisted('latestModelMap', {} as Record<Model, Model>) // What was returned when a model was requested
 export const globalStorage = persisted('global', {} as GlobalSettings)
-const apiKeyFromEnv = import.meta.env.VITE_API_KEY || import.meta.env.VITE_OPENAI_API_KEY || ''
+const apiKeyFromEnv = import.meta.env.DEV
+  ? import.meta.env.VITE_API_KEY || import.meta.env.VITE_OPENAI_API_KEY || ''
+  : ''
 const apiBaseUriFromEnv = import.meta.env.VITE_API_BASE || ''
 const providerFromEnv = import.meta.env.VITE_PROVIDER
 export const apiKeyStorage = persisted('apiKey', apiKeyFromEnv as string)

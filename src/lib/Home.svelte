@@ -16,6 +16,7 @@
   import { hasActiveModels } from './Models'
   import { getProvider, providers, type ProviderId } from './providers/openai/providers'
   import { resetSupportedModels, testProviderConnection } from './providers/openai/util'
+  import { dockerConfig } from './DockerConfig'
 
   let providerId: ProviderId = $state(getProviderId())
   let apiKey = $state(getApiKey())
@@ -29,6 +30,13 @@
   let apiBase = $derived(providerId === 'custom' ? customApiBase : provider.apiBase)
 
   onMount(() => {
+    if (!dockerConfig) {
+      apiError = 'Could not load config.json. Choose a provider below.'
+    } else if (!getApiKey()) {
+      // Only prefill supplied fields. Never redirect a saved key to another provider.
+      providerId = dockerConfig.provider ?? providerId
+      customApiBase = dockerConfig.apiBase ?? customApiBase
+    }
     if (!$started) {
       $started = true
       if (hasActiveModels() && getChat($lastChatId)) {

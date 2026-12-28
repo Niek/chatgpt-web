@@ -1,7 +1,6 @@
 # ChatGPT-web
 
 [![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/Niek/chatgpt-web/pages.yml?style=flat-square)](https://github.com/Niek/chatgpt-web/actions/workflows/pages.yml)
-[![JavaScript Style Guide](https://img.shields.io/badge/code_style-standard-brightgreen.svg?style=flat-square)](https://standardjs.com)
 [![GitHub](https://img.shields.io/github/license/Niek/chatgpt-web)](/LICENSE)
 [![All Contributors](https://img.shields.io/github/all-contributors/Niek/chatgpt-web?color=ee8449&style=flat-square)](#contributors)
 
@@ -9,12 +8,12 @@
 
 ![Screenshot of ChatGPT-web](.github/screenshot.png)
 
-ChatGPT-web is a simple one-page web interface for OpenAI-compatible chat APIs. Select a provider, enter its API key, and the app discovers its available models. Chats are stored in your browser's local storage; prompts are sent directly to the selected provider.
+ChatGPT-web is a simple one-page web interface for OpenAI-compatible chat APIs. Select a provider, enter its API key, and the app discovers its available models. Your browser stores chats and your API key locally. It sends prompts directly to the selected provider.
 
 ## Features
 
 - **Open source**: ChatGPT-web is open source ([GPL-3.0](/LICENSE)), so you can host it yourself and make changes as you want.
-- **Private**: All chats and messages are stored in your browser's local storage, so everything is private.
+- **Local history**: The app stores your conversation history in your browser.
 - **Customizable**: You can customize the prompt, the temperature, and other model settings. Multiple models (including GPT-4) are supported.
 - **Bring your own provider**: Use a supported API directly and pay only for that provider's usage.
 - **Fast**: ChatGPT-web is a single-page web app, so it's [fast and responsive](https://pagespeed.web.dev/analysis/https-niek-github-io-chatgpt-web/8xv5uwrnes).
@@ -46,34 +45,68 @@ Anthropic's compatibility layer is intended primarily for testing and comparison
 
 Image generation is available for providers with a compatible image endpoint. ChatGPT-web automatically uses the provider default, such as `gpt-image-2` for OpenAI, `grok-imagine-image-quality` for xAI, or `gemini-2.5-flash-image` for Google Gemini. The chat setting can override that default; providers without a known default require an explicit model ID.
 
-## Development and Building
+## Run with Docker
 
-Here’s how to participate in development and prepare your build for production:
+From a checkout, run `docker compose up -d --build` and open <http://localhost:5173/>.
+Only the web container starts by default. Run `docker compose down` to stop it.
 
-### Setting Up and Running the Development Server
-
-To install dependencies and start the development server:
-
-```bash
-npm ci
-npm run dev
-```
-
-### Checking and formatting changes
-
-Run `npm run lint` to check JavaScript, TypeScript and Svelte script blocks with Oxlint. Run `npm run check` for Svelte and TypeScript diagnostics, including templates.
-
-Use `npm run format` to apply Oxfmt or `npm run format:check` to check formatting without writing files. CI runs all three checks before building. Oxlint and Svelte warnings fail the build.
-
-### Preparing the Production Build
-
-To compile the project for production, ensuring optimal performance:
+Each successful Docker workflow on `main` publishes an AMD64 and ARM64 image to GHCR tagged with the full commit SHA. Only the current tip of `main` updates `latest`. To run the published image directly:
 
 ```bash
-npm run build
+docker run --rm --read-only -p 127.0.0.1:5173:8080 ghcr.io/niek/chatgpt-web:latest
 ```
 
-Deploy the entire `dist` folder, including the `.bin` file in `assets`. The app loads the compressed tokenizer vocabulary from that file when you first send a message.
+The container serves a production build on port 8080 as an unprivileged user. Compose binds to loopback. Adjust the published address if you need access from another machine.
+
+### Provider defaults
+
+Enter your API key in the browser. The contents of `config.json` are public. Keep keys out of this file and the image.
+
+To preselect a provider, save a JSON file such as `provider.local` with `{"provider":"openrouter"}`. For a custom endpoint use the following format:
+
+```json
+{
+  "provider": "custom",
+  "apiBase": "https://example.com",
+  "endpoints": {
+    "models": "/models",
+    "completions": "/chat/completions",
+    "generations": "/images/generations",
+    "embeddings": "/embeddings"
+  }
+}
+```
+
+Run `CHATGPT_CONFIG=./provider.local docker compose up -d --force-recreate`, or pass `-v "$PWD/provider.local:/public/config.json:ro"` to `docker run`. The app prefills the provider and API base only in browsers without a saved key. The endpoint must be reachable from the browser and allow cross-origin requests.
+
+The `endpoints` object is optional. When migrating from the development container, move any `VITE_ENDPOINT_*` paths into the corresponding lowercase fields above. Each path starts with a single slash and is appended to `apiBase`. Omit any field to use its default path. Overrides apply only to the matching custom API base, including when you reopen saved chats.
+
+## Development
+
+Use Node.js 26 and npm. Run `npm ci` followed by `npm run dev`. Vite and Tauri development use port 5173, so stop any other server using that port first. Use `npm run dev:public` to expose Vite on your network.
+
+- `npm test` runs the chat input and mock API regression tests.
+- `npm run lint` and `npm run check` run Oxlint and Svelte/TypeScript checks. Warnings fail CI.
+- `npm run format` formats files with Oxfmt. Use `npm run format:check` to check without writing.
+- `npm run build` generates a static site. Deploy all of `dist/`, including the compressed tokenizer vocabulary in `assets/*.bin`.
+
+For local Vite defaults, copy `.env.example` to `.env.local` and edit `VITE_PROVIDER` and `VITE_API_BASE`. The dev server also accepts a dummy `VITE_API_KEY` for the mock. Vite exposes these settings to the browser. Production builds ignore key defaults.
+
+### Mock API
+
+To try the app without contacting a provider, run both containers with the mock defaults:
+
+```bash
+docker compose --env-file .env.example --profile mock up -d --build --force-recreate
+```
+
+Alternatively run `npm run mock` alongside `npm run dev`. Select **Custom OpenAI-compatible** at <http://localhost:5173/>, use `http://localhost:5174` as the base URL and enter `mock` as the key. Use a fresh browser profile if you already have a saved provider.
+
+- Send `d2 l10` for a two-second delay and ten sentences. The mock caps delays at 60 seconds and output at 100 sentences.
+- Try `mock svg` or `mock html` with streaming enabled or disabled.
+- Set the image model to `mock-image` and prompt “show me an image of ...” to return a test PNG.
+
+Run `docker compose --profile mock down` to stop both containers.
 
 ### Updating pre-selected prompts
 
@@ -87,50 +120,12 @@ npm run update-prompts
 
 The updater validates the response before atomically replacing `src/awesome-chatgpt-prompts/prompts.csv`, so an API or network failure leaves the existing snapshot intact.
 
-## Using Docker Compose for Local Deployment
-
-Deploying the application and its mocked API locally is streamlined using Docker Compose. By executing the following command, you initialize both services effortlessly:
-
-```bash
-docker compose up -d
-```
-
-### Accessing the Local Web Service
-
-Upon successfully running the Docker Compose command, the local version of the web service becomes accessible. You can interact with it by visiting: <http://localhost:5173/>
-
-## Mocked API Usage
-
-For instances where immediate API responses are preferred, consider utilizing the mocked API. Follow the steps below to configure and customize your mocked API responses:
-
-- **Configuration**:
-  - Open the `.env` file located at the project's root.
-  - Assign the key `VITE_PROVIDER=custom`.
-  - Assign the key `VITE_API_BASE=http://localhost:5174` to redirect requests to the mocked API.
-  - Assign any non-empty value to `VITE_API_KEY`.
-  - Execute `docker compose up -d mocked_api` to start the mocked API service.
-  - To test image generation, set the chat's Image Generation Model to `mock-image` and prompt "show me an image of ...".
-  - To test safe inline SVG rendering, prompt `mock svg` without enabling image generation.
-
-- **Customizing Responses**:
-  - To introduce a delay in the API response, use `d` followed by the desired number of seconds (e.g., `d2` for a 2-second delay).
-  - To specify the length of the response, use `l` followed by the desired number of sentences (e.g., `l10` for a response of 10 sentences).
-  - For instance, sending `d2 l10` configures the mocked API to delay the response by 2 seconds and to include 10 sentences.
-
 ## Desktop app
 
-To use ChatGPT-web as a desktop application:
+Install the [Tauri platform prerequisites](https://v2.tauri.app/start/prerequisites/), stable Rust and Node.js 26. Run `npm ci` in the repository root.
 
-- **Installation**: First, ensure [Rust is installed](https://www.rust-lang.org/tools/install) on your computer.
-
-- **Development Version**:
-  - Run `npm run tauri dev` to start the desktop app in development mode.
-
-- **Production Version**:
-  - Use `npm run tauri build` to compile the production version of the app.
-
-- **Location of the Built Application**:
-  - The built application will be available in the `src-tauri/target` folder.
+- `npm run tauri dev` starts Vite and the desktop app.
+- `npm run tauri build` builds the frontend and produces native packages under `src-tauri/target/release/bundle/`.
 
 ## Contributors
 
