@@ -1,4 +1,4 @@
-import { apiKeyStorage, getProviderId } from './Storage'
+import { getProviderId, hasApiAccess } from './Storage'
 import { get } from 'svelte/store'
 import type { ModelDetail, Model, SelectOption, Chat } from './Types'
 import { mergeProfileFields } from './Profiles'
@@ -172,7 +172,7 @@ export const countTokens = (model: Model, value: string): number => {
 }
 
 export const hasActiveModels = (): boolean => {
-  return !!get(apiKeyStorage)
+  return get(hasApiAccess)
 }
 
 const sortModelsAlphabetically = (a: SelectOption, b: SelectOption): number => {

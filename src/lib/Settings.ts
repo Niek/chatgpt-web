@@ -1,11 +1,11 @@
 import { applyProfile } from './Profiles'
 import { get } from 'svelte/store'
 import {
-  apiKeyStorage,
   getApiBase,
   getChatSettings,
   getGlobalSettings,
   getProviderId,
+  hasApiAccess,
   setGlobalSettingValueByKey
 } from './Storage'
 import {
@@ -54,7 +54,7 @@ export const getDefaultModel = async (): Promise<Model> => {
     'gpt-5-chat-latest',
     'gpt-4.1'
   ]
-  if (!get(apiKeyStorage)) return preferredModels[0]
+  if (!get(hasApiAccess)) return preferredModels[0]
 
   const models = await getChatModelOptions()
   const enabledModels = models.filter((option) => !option.disabled)

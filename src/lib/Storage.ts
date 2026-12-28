@@ -1,5 +1,5 @@
 import { persisted } from 'svelte-local-storage-store'
-import { get, writable } from 'svelte/store'
+import { derived, get, writable } from 'svelte/store'
 import type {
   Chat,
   ChatSettings,
@@ -32,6 +32,7 @@ import { clearAllImages, deleteImage, setImage } from './ImageStore'
 import {
   getProvider,
   inferProviderId,
+  isProviderConfigured,
   isProviderId,
   normalizeApiBase,
   type ProviderId
@@ -97,8 +98,7 @@ export const getApiKey = (): string => {
   return get(apiKeyStorage)
 }
 
-export const getProviderId = (): ProviderId => {
-  const settings = get(globalStorage)
+const resolveProviderId = (settings: GlobalSettings): ProviderId => {
   if (isProviderId(settings.provider)) return settings.provider
 
   // Migrate the former custom OpenAI endpoint without rewriting storage until save.
@@ -109,13 +109,25 @@ export const getProviderId = (): ProviderId => {
   return 'openai'
 }
 
-export const getApiBase = (): string => {
-  const settings = get(globalStorage)
+const resolveApiBase = (settings: GlobalSettings): string => {
   const legacyApiBase = settings.openAiEndpoint as string | undefined
   return normalizeApiBase(
-    settings.apiBase || legacyApiBase || apiBaseUriFromEnv || getProvider(getProviderId()).apiBase
+    settings.apiBase ||
+      legacyApiBase ||
+      apiBaseUriFromEnv ||
+      getProvider(resolveProviderId(settings)).apiBase
   )
 }
+
+export const getProviderId = (): ProviderId => resolveProviderId(get(globalStorage))
+
+export const getApiBase = (): string => resolveApiBase(get(globalStorage))
+
+// True when the saved provider, base URL and key are enough to send requests:
+// hosted providers need a key, a custom endpoint only needs a base URL.
+export const hasApiAccess = derived([globalStorage, apiKeyStorage], ([settings, apiKey]) =>
+  isProviderConfigured(resolveProviderId(settings), resolveApiBase(settings), apiKey)
+)
 
 export const setProviderConfig = (provider: ProviderId, apiBase: string, apiKey: string) => {
   const settings = get(globalStorage)

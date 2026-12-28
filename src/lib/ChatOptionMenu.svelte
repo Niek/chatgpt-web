@@ -21,7 +21,7 @@
     faSquarePlus as faSquarePlusOutline
   } from '@fortawesome/free-regular-svg-icons/index'
   import {
-    apiKeyStorage,
+    hasApiAccess,
     addChatFromJSON,
     chatsStorage,
     checkStateChange,
@@ -229,8 +229,8 @@
       <hr class="dropdown-divider" />
       <button
         type="button"
-        class={['dropdown-item', { 'is-disabled': !$apiKeyStorage }]}
-        disabled={!$apiKeyStorage}
+        class={['dropdown-item', { 'is-disabled': !$hasApiAccess }]}
+        disabled={!$hasApiAccess}
         onclick={async () => {
           close()
           await startNewChatWithWarning(chatId)
@@ -305,8 +305,8 @@
       </button>
       <button
         type="button"
-        class={['dropdown-item', { 'is-disabled': !$apiKeyStorage }]}
-        disabled={!$apiKeyStorage}
+        class={['dropdown-item', { 'is-disabled': !$hasApiAccess }]}
+        disabled={!$hasApiAccess}
         onclick={() => {
           close()
           chatFileInput.click()
@@ -328,8 +328,8 @@
       <hr class="dropdown-divider" />
       <button
         type="button"
-        class={['dropdown-item', { 'is-disabled': !$apiKeyStorage }]}
-        disabled={!$apiKeyStorage}
+        class={['dropdown-item', { 'is-disabled': !$hasApiAccess }]}
+        disabled={!$hasApiAccess}
         onclick={() => {
           close()
           profileFileInput.click()

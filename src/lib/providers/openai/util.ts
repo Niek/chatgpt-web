@@ -1,4 +1,4 @@
-import { apiKeyStorage, getApiBase, getProviderId } from '../../Storage'
+import { apiKeyStorage, getApiBase, getApiKey, getProviderId, hasApiAccess } from '../../Storage'
 import { get } from 'svelte/store'
 import type { ModelDetail } from '../../Types'
 import { getEndpointModels } from '../../ApiUtil'
@@ -60,13 +60,12 @@ export const testProviderConnection = async (connection: ProviderConnection): Pr
 
 export const getSupportedModels = async (): Promise<Record<string, boolean>> => {
   if (availableModels) return availableModels
-  const openAiKey = get(apiKeyStorage)
-  if (!openAiKey) return {}
+  if (!get(hasApiAccess)) return {}
   try {
     const result = await fetchModels({
       provider: getProviderId(),
       apiBase: getApiBase(),
-      apiKey: openAiKey
+      apiKey: getApiKey()
     })
     availableModels = result.data.reduce(
       (a, v) => {

@@ -6,6 +6,7 @@ import { getApiBase, getApiKey, getProviderId } from '../../Storage'
 import type { ChatCompletionOpts, GeneratedImage, Request, Usage } from '../../Types'
 import { getImageEndpoint } from '../../ApiUtil'
 import { getProvider, getProviderHeaders, joinApiUrl, resolveImageModel } from './providers'
+import { parseStreamChunk } from './stream'
 
 export const chatRequest = async (
   request: Request,
@@ -41,9 +42,8 @@ export const chatRequest = async (
       openWhenHidden: true,
       onmessage(ev) {
         // The response is finished by finish_reason or onclose.
-        if (ev.data === '[DONE]') return
-
-        const data = JSON.parse(ev.data)
+        const data = parseStreamChunk(ev.data)
+        if (data === undefined) return
         window.setTimeout(() => {
           // A previous chunk may have finished, failed, or been aborted while this one waited.
           if (signal.aborted || chatResponse.hasError() || chatResponse.hasFinished()) return

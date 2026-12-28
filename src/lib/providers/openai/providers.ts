@@ -201,15 +201,31 @@ export const joinApiUrl = (apiBase: string, endpoint: string): string => {
   return base + path
 }
 
+// Hosted providers always need a key. A custom endpoint may be a local
+// OpenAI-compatible server that runs without authentication.
+export const providerRequiresApiKey = (providerId: ProviderId): boolean => {
+  return providerId !== 'custom'
+}
+
+export const isProviderConfigured = (
+  providerId: ProviderId,
+  apiBase: string,
+  apiKey: string
+): boolean => {
+  if (!normalizeApiBase(apiBase || '')) return false
+  return !providerRequiresApiKey(providerId) || !!(apiKey || '').trim()
+}
+
 export const getProviderHeaders = (
   providerId: ProviderId,
   apiKey: string,
   json = true
 ): Record<string, string> => {
   const provider = getProvider(providerId)
+  const key = (apiKey || '').trim()
   return {
-    Authorization: `Bearer ${apiKey}`,
-    ...(provider.apiKeyHeader ? { [provider.apiKeyHeader]: apiKey } : {}),
+    ...(key ? { Authorization: `Bearer ${key}` } : {}),
+    ...(key && provider.apiKeyHeader ? { [provider.apiKeyHeader]: key } : {}),
     ...(json ? { 'Content-Type': 'application/json' } : {}),
     ...provider.headers
   }

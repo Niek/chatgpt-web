@@ -1,7 +1,7 @@
 <script lang="ts">
   import { replace } from 'svelte-spa-router'
   import type { Chat } from './Types'
-  import { apiKeyStorage, deleteChat, pinMainMenu, saveChatStore } from './Storage'
+  import { deleteChat, hasApiAccess, pinMainMenu, saveChatStore } from './Storage'
   import Fa from 'svelte-fa'
   import { faTrash, faCircleCheck, faPencil } from '@fortawesome/free-solid-svg-icons/index'
   import { faMessage } from '@fortawesome/free-regular-svg-icons/index'
@@ -100,7 +100,7 @@
           'chat-menu-item',
           {
             'is-waiting': waitingForConfirm,
-            'is-disabled': !$apiKeyStorage,
+            'is-disabled': !$hasApiAccess,
             'is-active': props.activeChatId === props.chat.id
           }
         ]}
