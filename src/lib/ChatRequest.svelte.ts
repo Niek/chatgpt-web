@@ -1,5 +1,5 @@
 import { loadTokenizer } from './Tokenizer'
-import { trimFifoHistory } from './ChatInput'
+import { buildChatRequest, trimFifoHistory } from './ChatInput'
 import { ChatCompletionResponse } from './ChatCompletionResponse'
 import { cleanContent, mergeProfileFields, prepareSummaryPrompt } from './Profiles'
 import { countMessageTokens, countPromptTokens, getModelMaxTokens } from './Stats'
@@ -249,37 +249,21 @@ export class ChatRequest {
       )
     }
 
-    // Build the API request body
-    const request: Request = {
-      messages: messagePayload,
-      // Provide the settings by mapping the settingsMap to key/value pairs
-      ...getRequestSettingList().reduce((acc, setting) => {
-        const key = setting.key
-        let value = getChatSettingValueNullDefault(chatId, setting)
-        if (key in overrides) value = overrides[key]
-        if (typeof setting.apiTransform === 'function') {
-          value = setting.apiTransform(chatId, setting, value)
-        }
-        if (key === 'max_completion_tokens') {
-          if (opts.maxTokens) value = opts.maxTokens // only as large as requested
-          value = value >= 1 ? Math.min(Math.floor(value), maxAllowed) : null
-        }
-        if (key === 'n') {
-          if (opts.streaming || opts.summaryRequest) {
-            /*
-              Streaming goes insane with more than one completion.
-              Doesn't seem like there's any way to separate the jumbled mess of deltas for the
-              different completions.
-              Summary should only have one completion
-              */
-            value = 1
-          }
-        }
-        if (value !== null) acc[key] = value
-        return acc
-      }, {} as Request),
-      stream: opts.streaming
-    }
+    const settings = getRequestSettingList().reduce((acc, setting) => {
+      const key = setting.key
+      let value = getChatSettingValueNullDefault(chatId, setting)
+      if (key in overrides) value = overrides[key]
+      if (typeof setting.apiTransform === 'function') {
+        value = setting.apiTransform(chatId, setting, value)
+      }
+      if (key === 'max_completion_tokens') {
+        if (opts.maxTokens) value = opts.maxTokens // only as large as requested
+        value = value >= 1 ? Math.min(Math.floor(value), maxAllowed) : null
+      }
+      if (value !== null) acc[key] = value
+      return acc
+    }, {} as Request)
+    const request = buildChatRequest(messagePayload, settings, opts)
 
     // Make the chat completion request
     const chatResponse = new ChatCompletionResponse(opts)
