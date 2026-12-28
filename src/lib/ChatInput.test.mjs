@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { canContinueReply, isComposing, trimFifoHistory } from './ChatInput.ts'
+
+test('IME confirmation is distinct from ordinary Enter', () => {
+  assert.equal(isComposing({ isComposing: true, keyCode: 13 }), true)
+  assert.equal(isComposing({ isComposing: false, keyCode: 229 }), true)
+  assert.equal(isComposing({ isComposing: false, keyCode: 13 }), false)
+})
+
+test('only active, unfinished assistant replies can be continued', () => {
+  const reply = { role: 'assistant', finish_reason: 'length' }
+  assert.equal(canContinueReply(reply), true)
+  assert.equal(canContinueReply({ ...reply, finish_reason: 'abort' }), true)
+  for (const change of [
+    { role: 'user' },
+    { finish_reason: 'stop' },
+    { finish_reason: undefined },
+    { suppress: true },
+    { summarized: ['summary'] },
+    { summary: ['previous'] }
+  ]) {
+    assert.equal(canContinueReply({ ...reply, ...change }), false)
+  }
+})
+
+function trimmed(sizes, options = {}) {
+  const history = sizes.map((tokens) => ({ tokens }))
+  const promptTokens = sizes.reduce((sum, size) => sum + size, 0)
+  trimFifoHistory(
+    history,
+    { promptTokens, maxTokens: 128000, threshold: 3000, pinBottom: 6, ...options },
+    (message) => message.tokens
+  )
+  return history.filter((message) => !message.suppress).map((message) => message.tokens)
+}
+
+test('FIFO respects recent pins at the soft threshold but makes room for a reply at the model limit', () => {
+  assert.deepEqual(trimmed([2000, 2000, 1]), [2000, 2000, 1])
+  assert.deepEqual(trimmed([2000, 2000, 1], { pinBottom: 2 }), [2000, 1])
+  assert.deepEqual(trimmed([1, 65000, 1, 65000, 1, 1, 2]), [1, 65000, 1, 1, 2])
+  assert.deepEqual(trimmed([127999, 1], { threshold: 200000 }), [1])
+})
+
+test('FIFO leaves history unchanged if the pinned prefix and latest input alone fill the context', () => {
+  assert.deepEqual(trimmed([10, 5], { promptTokens: 128010 }), [10, 5])
+  assert.deepEqual(trimmed([128001]), [128001])
+})

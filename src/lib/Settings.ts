@@ -426,7 +426,7 @@ const summarySettings: ChatSetting[] = [
     key: 'pinBottom',
     name: 'Keep Bottom Prompts',
     title:
-      'When we run out of space and need to remove prompts, do not remove or summarize the the last number prompts you set here.',
+      'Keep this many recent messages when trimming or summarizing. FIFO may keep fewer to fit the model’s context limit. It always keeps the latest message.',
     min: 0,
     max: 20, // Will be auto adjusted down if needs more
     step: 1,

@@ -2,6 +2,7 @@
   import { tick } from 'svelte'
   import { filter } from 'fuzzy'
   import DOMPurify from 'dompurify'
+  import { isComposing } from './ChatInput'
   let prompts = $state.raw<{ act: string; prompt: string }[]>([])
   let failed = $state(false)
 
@@ -40,6 +41,7 @@
   }
 
   async function navigate(event: KeyboardEvent) {
+    if (isComposing(event)) return
     if (event.key === 'Escape') {
       open = false
     } else if (event.key === 'Enter' && results[selected]) {

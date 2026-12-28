@@ -8,6 +8,7 @@
     showSetChatSettings,
     submitExitingPromptsNow,
     continueMessage,
+    getLatestKnownModel,
     getMessage,
     currentChatMessages,
     setCurrentChat,
@@ -38,6 +39,7 @@
   import PromptInput from './PromptInput.svelte'
   import { ChatRequest } from './ChatRequest.svelte'
   import { getModelDetail } from './Models'
+  import { canContinueReply, isComposing } from './ChatInput'
 
   let { params = { chatId: '' } } = $props()
   const chatId = $derived(parseInt(params.chatId))
@@ -249,12 +251,16 @@
         // Compose the input message
         const inputMessage: Message = { role: 'user', content: input.value, uuid: uuidv4() }
         addMessage(chatId, inputMessage)
-      } else if (
-        !fillMessage &&
-        $currentChatMessages.length &&
-        $currentChatMessages[$currentChatMessages.length - 1].role === 'assistant'
-      ) {
-        fillMessage = $currentChatMessages[$currentChatMessages.length - 1]
+      } else if (!fillMessage) {
+        const last = $currentChatMessages.at(-1)
+        const model = chat().settings.model
+        if (
+          last &&
+          canContinueReply(last) &&
+          (last.model === model || last.model === getLatestKnownModel(model))
+        ) {
+          fillMessage = last
+        }
       }
 
       // Clear the input value
@@ -447,8 +453,7 @@
             placeholder="[{chat().settings.model}] Type your message here..."
             rows="1"
             onkeydown={(e) => {
-              // Only send if Enter is pressed, not Shift+Enter
-              if (e.key === 'Enter' && !e.shiftKey) {
+              if (e.key === 'Enter' && !e.shiftKey && !isComposing(e)) {
                 e.stopPropagation()
                 submitForm()
                 e.preventDefault()

@@ -1,4 +1,5 @@
 import { loadTokenizer } from './Tokenizer'
+import { trimFifoHistory } from './ChatInput'
 import { ChatCompletionResponse } from './ChatCompletionResponse'
 import { cleanContent, mergeProfileFields, prepareSummaryPrompt } from './Profiles'
 import { countMessageTokens, countPromptTokens, getModelMaxTokens } from './Stats'
@@ -86,32 +87,34 @@ export class ChatRequest {
     this.updating = true
 
     const lastMessage = messages[messages.length - 1]
-    const chatResponse = new ChatCompletionResponse(opts)
+    const rejectPrompt = (reason: string) => {
+      // A local failure must not mark an existing reply as aborted or charge it again.
+      const response = new ChatCompletionResponse({ ...opts, fillMessage: undefined })
+      response.updateFromError(reason)
+      this.updating = false
+      this.updatingMessage = ''
+      return response
+    }
     this.controller = new AbortController()
 
     try {
       await loadTokenizer()
       this.controller.signal.throwIfAborted()
     } catch {
-      this.updating = false
-      chatResponse.updateFromError(
+      return rejectPrompt(
         this.controller.signal.aborted
           ? 'User aborted request.'
           : 'Unable to load the tokenizer. Please retry.'
       )
-      return chatResponse
     }
 
     // Check if the last user message exceeds the model's max token limit
     if (lastMessage?.role === 'user') {
       const userMessageTokens = countMessageTokens(lastMessage, this.chat.settings.model, this.chat)
       if (userMessageTokens > getModelMaxTokens(this.chat.settings.model)) {
-        chatResponse.updateFromError(
+        return rejectPrompt(
           `Your message is too long for the selected model (max ${getModelMaxTokens(this.chat.settings.model)} tokens, got ${userMessageTokens}). Please shorten your message.`
         )
-        this.updating = false
-        this.updatingMessage = ''
-        return chatResponse
       }
     }
 
@@ -136,7 +139,7 @@ export class ChatRequest {
         n = Math.min(Math.max(1, n), 4)
         lastMessage.suppress = true
 
-        return await imageRequest(this, chatResponse, {
+        return await imageRequest(this, new ChatCompletionResponse(opts), {
           ...opts,
           prompt: im[9],
           count: n
@@ -237,9 +240,14 @@ export class ChatRequest {
       }
     }
 
-    // Get token counts
+    // Check the final payload, including expanded system and hidden prompts, in every mode.
     const promptTokenCount = countPromptTokens(messagePayload, model, chat)
-    const maxAllowed = maxTokens - (promptTokenCount + 1)
+    const maxAllowed = maxTokens - promptTokenCount
+    if (maxAllowed < 1) {
+      return rejectPrompt(
+        `This conversation needs about ${promptTokenCount} tokens before the reply. ${model} allows ${maxTokens}. Shorten the system prompt, keep fewer messages or start a new chat.`
+      )
+    }
 
     // Build the API request body
     const request: Request = {
@@ -254,8 +262,7 @@ export class ChatRequest {
         }
         if (key === 'max_completion_tokens') {
           if (opts.maxTokens) value = opts.maxTokens // only as large as requested
-          if (value > maxAllowed || value < 1) value = null // if over max model, do not define max
-          if (value) value = Math.floor(value)
+          value = value >= 1 ? Math.min(Math.floor(value), maxAllowed) : null
         }
         if (key === 'n') {
           if (opts.streaming || opts.summaryRequest) {
@@ -275,6 +282,7 @@ export class ChatRequest {
     }
 
     // Make the chat completion request
+    const chatResponse = new ChatCompletionResponse(opts)
     try {
       // Add out token count to the response handler
       // (some endpoints do not return counts, so we need to do it client side)
@@ -416,55 +424,31 @@ export class ChatRequest {
     // See if we have enough to apply any of the reduction modes
     const fullPromptSize = countPromptTokens(filtered, model, chat) + countPadding
     console.log('Check Continuous Chat', fullPromptSize, threshold)
-    if (fullPromptSize < threshold) return await continueRequest() // nothing to do yet
+    if (fullPromptSize < threshold && fullPromptSize < maxTokens) return continueRequest()
     const overMax = fullPromptSize > maxTokens * 0.95
     console.log('Running Continuous Chat Reduction', fullPromptSize, threshold)
 
     // Isolate the pool of messages we're going to reduce
     const pinTop = chatSettings.pinTop
-    let pinBottom = chatSettings.pinBottom || 2
+    let pinBottom = Math.max(1, chatSettings.pinBottom ?? 2)
     const systemPad = filtered[0]?.role === 'system' ? 1 : 0
     const top = filtered.slice(0, pinTop + systemPad)
     let rw = filtered.slice(pinTop + systemPad, filtered.length)
-    if (pinBottom >= rw.length) pinBottom = 1
-    if (pinBottom >= rw.length) {
-      if (overMax)
-        addError(
-          chatId,
-          'Unable to apply continuous chat.  Check threshold, pin top and pin bottom settings.'
-        )
-      return await continueRequest()
-    }
-
-    // Reduce based on mode
     if (reductionMode === 'fifo') {
-      /***************************************************************
-       * FIFO mode.  Roll the top off until we're under our threshold.
-       * *************************************************************
-       */
-
-      let promptSize = countPromptTokens(top.concat(rw), model, chat) + countPadding
-      while (rw.length && rw.length > pinBottom && promptSize >= threshold) {
-        const rolled = rw.shift()
-        // Hide messages we're "rolling"
-        if (rolled) rolled.suppress = true
-        promptSize = countPromptTokens(top.concat(rw), model, chat) + countPadding
-      }
-      // Run a new request, now with the rolled messages hidden
-      return await this.sendRequest(
-        get(currentChatMessages),
-        {
-          ...opts,
-          didSummary: true // our "summary" was simply dropping some messages
-        },
-        overrides
+      trimFifoHistory(
+        rw,
+        { promptTokens: fullPromptSize, maxTokens, threshold, pinBottom },
+        (message) => countMessageTokens(message, model, chat)
       )
+      return continueRequest()
     } else if (reductionMode === 'summary') {
       /******************************************************
        * Summary mode. Reduce it all to a summary, if we can.
        * ****************************************************
        */
 
+      if (pinBottom >= rw.length) pinBottom = 1
+      if (pinBottom >= rw.length) return continueRequest()
       const bottom = rw.slice(0 - pinBottom)
       let continueCounter = chatSettings.summaryExtend + 1
       rw = rw.slice(0, 0 - pinBottom)
