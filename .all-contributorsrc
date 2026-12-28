@@ -283,6 +283,16 @@
         "code",
         "doc"
       ]
+    },
+    {
+      "login": "raullenchai",
+      "name": "Raullen Chai",
+      "avatar_url": "https://avatars.githubusercontent.com/u/989846?v=4",
+      "profile": "https://github.com/raullenchai",
+      "contributions": [
+        "code",
+        "test"
+      ]
     }
   ],
   "files": [
