@@ -38,6 +38,7 @@ The setup screen has presets for:
 - [Mistral AI](https://docs.mistral.ai/api)
 - [APIpie](https://apipie.ai/)
 - [OpenRouter](https://openrouter.ai/docs/quickstart)
+- [MartLLM](https://martllm.com/)
 - [OrcaRouter](https://docs.orcarouter.ai/)
 - Any custom OpenAI-compatible API
 
