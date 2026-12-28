@@ -177,6 +177,7 @@ To use ChatGPT-web as a desktop application:
     </tr>
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/karoc123"><img src="https://avatars.githubusercontent.com/u/11838556?v=4&size=100" width="100px" height="100px" alt="Tobias Zink"/><br /><sub><b>Tobias Zink</b></sub></a><br /><a href="https://github.com/Niek/chatgpt-web/commits?author=karoc123" title="Code">💻</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/al-global-tech"><img src="https://avatars.githubusercontent.com/u/155616440?v=4&size=100" width="100px" height="100px" alt="AL Global"/><br /><sub><b>AL Global</b></sub></a><br /><a href="https://github.com/Niek/chatgpt-web/commits?author=al-global-tech" title="Code">💻</a> <a href="https://github.com/Niek/chatgpt-web/commits?author=al-global-tech" title="Documentation">📖</a></td>
     </tr>
   </tbody>
 </table>
