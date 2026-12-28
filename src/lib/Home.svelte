@@ -1,6 +1,6 @@
 <script lang="ts">
   import {
-    apiKeyStorage,
+    hasApiAccess,
     lastChatId,
     getApiBase,
     getApiKey,
@@ -14,14 +14,19 @@
   import { replace } from 'svelte-spa-router'
   import { onMount } from 'svelte'
   import { hasActiveModels } from './Models'
-  import { getProvider, providers, type ProviderId } from './providers/openai/providers'
+  import {
+    getProvider,
+    providerRequiresApiKey,
+    providers,
+    type ProviderId
+  } from './providers/openai/providers'
   import { resetSupportedModels, testProviderConnection } from './providers/openai/util'
   import { dockerConfig } from './DockerConfig'
 
   let providerId: ProviderId = $state(getProviderId())
   let apiKey = $state(getApiKey())
   let customApiBase = $state(getProviderId() === 'custom' ? getApiBase() : '')
-  let hasModels = $derived(!!$apiKeyStorage)
+  let hasModels = $derived($hasApiAccess)
   let apiError = $state('')
   let apiSuccess = $state('')
   let testing = $state(false)
@@ -32,8 +37,8 @@
   onMount(() => {
     if (!dockerConfig) {
       apiError = 'Could not load config.json. Choose a provider below.'
-    } else if (!getApiKey()) {
-      // Only prefill supplied fields. Never redirect a saved key to another provider.
+    } else if (!$hasApiAccess) {
+      // Only prefill supplied fields. Never redirect a saved provider elsewhere.
       providerId = dockerConfig.provider ?? providerId
       customApiBase = dockerConfig.apiBase ?? customApiBase
     }
@@ -62,7 +67,7 @@
     apiError = ''
     apiSuccess = ''
 
-    if (!candidateKey) {
+    if (!candidateKey && providerRequiresApiKey(candidateProviderId)) {
       apiError = 'Enter an API key.'
       return
     }
@@ -152,7 +157,11 @@
               disabled={testing}
               class={['input', { 'is-danger': !!apiError }]}
               bind:value={apiKey}
-              placeholder="Enter your API key"
+              placeholder={
+                providerRequiresApiKey(providerId)
+                  ? 'Enter your API key'
+                  : 'Optional for servers without authentication'
+              }
             />
           </div>
         </div>
@@ -214,7 +223,7 @@
     </div>
   </article>
 
-  {#if $apiKeyStorage}
+  {#if hasModels}
     <article class="message is-info">
       <div class="message-body">
         Select an existing chat on the sidebar, or

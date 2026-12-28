@@ -1,11 +1,11 @@
 import { applyProfile } from './Profiles'
 import { get } from 'svelte/store'
 import {
-  apiKeyStorage,
   getApiBase,
   getChatSettings,
   getGlobalSettings,
   getProviderId,
+  hasApiAccess,
   setGlobalSettingValueByKey
 } from './Storage'
 import {
@@ -42,7 +42,7 @@ const getImageModelHelp = (): string => {
 // circular dependencies. Alternative would be a big refactor,
 // which we want to avoid for now.
 export const getDefaultModel = async (): Promise<Model> => {
-  if (!get(apiKeyStorage)) return 'gpt-6.1-sol'
+  if (!get(hasApiAccess)) return 'gpt-6.1-sol'
 
   const models = await getChatModelOptions()
   const enabledModels = models.filter((option) => !option.disabled)

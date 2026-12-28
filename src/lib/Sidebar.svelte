@@ -3,7 +3,7 @@
   import {
     chatsStorage,
     pinMainMenu,
-    apiKeyStorage,
+    hasApiAccess,
     globalStorage,
     setChatSortOption
   } from './Storage'
@@ -21,7 +21,7 @@
     chatSortOptions[$globalStorage.chatSort] || chatSortOptions[globalDefaults.chatSort]
   )
   const sortedChats = $derived($chatsStorage.toSorted(sortOption.sortFn))
-  const hasModels = $derived(!!$apiKeyStorage)
+  const hasModels = $derived($hasApiAccess)
 
   let showSortMenu = $state(false)
 </script>
