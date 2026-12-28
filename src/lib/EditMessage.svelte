@@ -30,6 +30,7 @@
   import PromptConfirm from './PromptConfirm.svelte'
   import { getImage } from './ImageStore'
   import { getModelDetail } from './Models'
+  import { canContinueReply, isComposing } from './ChatInput'
   import DOMPurify from 'dompurify'
 
   interface Props {
@@ -261,6 +262,7 @@
   }
 
   const keydown = (event: KeyboardEvent) => {
+    if (isComposing(event)) return
     if (event.key === 'Escape') {
       if (!editing) return
       event.stopPropagation()
@@ -490,7 +492,7 @@
   <div class="tool-drawer-mask"></div>
   <div class="tool-drawer">
     <div class="button-pack">
-      {#if props.message.finish_reason === 'length' || props.message.finish_reason === 'abort'}
+      {#if canContinueReply(props.message)}
         <button
           type="button"
           title="Continue "

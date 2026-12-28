@@ -27,13 +27,13 @@ const chatModelBase: Omit<ModelDetail, 'max'> = {
   type: 'chat',
   help: 'Below are the settings that OpenAI allows to be changed for the API calls. See the <a target="_blank" href="https://platform.openai.com/docs/api-reference/chat/create">OpenAI API docs</a> for more details.',
   preFillMerge: (existingContent, newContent) => {
-    // continuing assistant prompt. see if we need to add a space before we merge the new completion
-    // there has to be a better way to do this
+    // Separate words across replies, but keep punctuation and contractions attached.
     if (
       existingContent &&
-      !newContent.match(/^('(t|ll|ve|m|d|re)[^a-z]|\s|[.,;:(_-{}*^%$#@!?+=~`[\]])/i)
+      newContent &&
+      !/\s$/.test(existingContent) &&
+      !/^('(t|ll|ve|m|d|re)\b|\s|[.,;:(_{}*^%$#@!?+=~`[\]-])/i.test(newContent)
     ) {
-      // add a trailing space if our new content isn't a contraction
       existingContent += ' '
     }
     return existingContent
