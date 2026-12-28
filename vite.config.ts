@@ -1,8 +1,19 @@
 import { gzipSync } from 'node:zlib'
 import { defineConfig, type Plugin } from 'vite'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
-import dsv from '@rollup/plugin-dsv'
+import { parse } from 'csv-parse/sync'
 import purgecss from '@fullhuman/postcss-purgecss'
+
+const prompts: Plugin = {
+  name: 'prompts-csv',
+  transform: {
+    filter: { id: /\/prompts\.csv$/ },
+    handler(csv) {
+      const rows = parse(csv, { columns: true, bom: true })
+      return `export default ${JSON.stringify(rows)}`
+    }
+  }
+}
 
 // Ship the 200k-token vocabulary as compressed data, even on static hosts
 // without HTTP compression. Vite resolves the URL for both relative and Pages builds.
@@ -28,7 +39,7 @@ function vocabulary(command: string): Plugin {
 }
 
 export default defineConfig(({ command }) => {
-  const plugins = [svelte(), dsv(), vocabulary(command)]
+  const plugins = [svelte(), prompts, vocabulary(command)]
   // Only run PurgeCSS in production builds
   if (command === 'build') {
     return {
