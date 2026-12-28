@@ -169,6 +169,8 @@ export const globalDefaults: GlobalSettings = {
   lastProfile: 'default',
   defaultProfile: 'default',
   hideSummarized: false,
+  ctrlEnterToSend: false,
+  autoTitleAfter: 0,
   chatSort: 'created',
   provider: 'openai',
   apiBase: 'https://api.openai.com'
@@ -744,6 +746,17 @@ const globalSettingsList: GlobalSetting[] = [
     key: 'defaultProfile',
     name: 'Default Profile',
     type: 'text'
+  },
+  {
+    key: 'ctrlEnterToSend',
+    type: 'boolean'
+  },
+  {
+    key: 'autoTitleAfter',
+    type: 'number',
+    min: 0,
+    max: 5,
+    step: 1
   },
   {
     key: 'hideSummarized',

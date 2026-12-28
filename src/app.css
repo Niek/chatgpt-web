@@ -18,6 +18,7 @@ html {
 
   --sectionPaddingTop: 0px;
 
+  --chatHeaderHeight: 3rem;
   --chatContentPaddingTop: 20px;
   --chatContentPaddingRight: 40px;
   --chatContentPaddingBottom: 110px;
@@ -162,10 +163,17 @@ select option.is-default {
   border-width: 0 4px 0 0 !important;
 }
 
-/* Show the edit button on hover of the chat name */
-.chat-header:hover .editbutton {
-  display: inline !important;
-  text-decoration: none !important;
+.chat-header {
+  position: sticky;
+  top: var(--sectionPaddingTop);
+  height: var(--chatHeaderHeight);
+  background-color: var(--BgColor);
+  z-index: 3;
+}
+
+.chat-header > span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* Style the chat input */
@@ -565,7 +573,7 @@ aside.menu.main-menu .menu-expanse {
 .button-pack {
   display: block;
   position: sticky;
-  top: calc(var(--sectionPaddingTop) + 10px);
+  top: calc(var(--sectionPaddingTop) + var(--chatHeaderHeight) + 10px);
   padding-bottom: 0.1px;
 }
 .button-pack .button {

@@ -3,6 +3,12 @@ import type { Message } from './Types'
 // Some IMEs report the confirming key as 229 after composition has already ended.
 export const isComposing = (event: KeyboardEvent) => event.isComposing || event.keyCode === 229
 
+export const shouldSendMessage = (event: KeyboardEvent, ctrlEnterToSend: boolean) =>
+  event.key === 'Enter' &&
+  !event.shiftKey &&
+  !isComposing(event) &&
+  (!ctrlEnterToSend || event.ctrlKey || event.metaKey)
+
 export const canContinueReply = (message: Message) =>
   message.role === 'assistant' &&
   !message.suppress &&

@@ -3,6 +3,7 @@ import { countTokens, getModelDetail } from './Models'
 // TODO: Integrate API calls
 import {
   addMessage,
+  getChat,
   getLatestKnownModel,
   setLatestKnownModel,
   subtractRunningTotal,
@@ -241,8 +242,13 @@ export class ChatCompletionResponse {
       m.streaming = false
       if (reason) m.finish_reason = reason
     }) // make sure all are marked stopped
-    updateMessages(this.chat.id)
     this.finished = true
+    // A background title can return after its chat was deleted or its ID was reused.
+    if (!this.opts.autoAddMessages && getChat(this.chat.id) !== this.chat) {
+      this.errorResolver('Chat no longer exists')
+      return
+    }
+    if (this.opts.autoAddMessages) updateMessages(this.chat.id)
     const message = this.messages[0]
     const model = this.model || getLatestKnownModel(this.chat.settings.model)
     if (message) {

@@ -2,6 +2,8 @@
   import {
     saveChatStore,
     chatsStorage,
+    globalStorage,
+    getChat,
     addMessage,
     updateChatSettings,
     checkStateChange,
@@ -14,7 +16,7 @@
     setCurrentChat,
     currentChatId
   } from './Storage'
-  import { type Message } from './Types'
+  import { type Chat, type Message } from './Types'
   import Prompts from './Prompts.svelte'
   import Messages from './Messages.svelte'
   import { restartProfile } from './Profiles'
@@ -39,12 +41,14 @@
   import PromptInput from './PromptInput.svelte'
   import { ChatRequest } from './ChatRequest.svelte'
   import { getModelDetail } from './Models'
-  import { canContinueReply, isComposing } from './ChatInput'
+  import { canContinueReply, shouldSendMessage } from './ChatInput'
+  import { shouldSuggestTitle } from './ChatHistory'
 
   let { params = { chatId: '' } } = $props()
   const chatId = $derived(parseInt(params.chatId))
 
   let chatRequest = $state(new ChatRequest())
+  let suggestingFor = $state.raw<Chat>()
   let input = $state<HTMLTextAreaElement>()!
   interface Recognizer {
     start(): void
@@ -272,8 +276,14 @@
     }
     focusInput()
 
-    chatRequest.updating = true
-    chatRequest.updatingMessage = ''
+    const session = chat()
+    const request = chatRequest
+    const originalName = session.name
+    const autoTitle =
+      !fillMessage &&
+      shouldSuggestTitle(session, $currentChatMessages, $globalStorage.autoTitleAfter)
+    request.updating = true
+    request.updatingMessage = ''
 
     let doScroll = true
     let didScroll = false
@@ -289,20 +299,29 @@
     window.addEventListener('scroll', checkUserScroll)
 
     try {
-      const response = await chatRequest.sendRequest($currentChatMessages, {
-        chat: chat(),
+      const response = await request.sendRequest($currentChatMessages, {
+        chat: session,
         autoAddMessages: true, // Auto-add and update messages in array
-        streaming: chat().settings.stream,
+        streaming: session.settings.stream,
         fillMessage,
         onMessageChange: (messages) => {
           if (doScroll) scrollToBottom(true)
           didScroll = !!messages[0]?.content
         }
       })
-      await response.promiseToFinish()
-      const message = response.getMessages()[0]
-      if (message) {
+      const [message] = await response.promiseToFinish()
+      if (request === chatRequest && message) {
         ttsStart(message.content, recorded)
+        if (
+          autoTitle &&
+          message.role === 'assistant' &&
+          message.content?.trim() &&
+          message.finish_reason !== 'abort' &&
+          session === chat() &&
+          session.name === originalName
+        ) {
+          void suggestName(true)
+        }
       }
     } catch (e) {
       console.error(e)
@@ -310,13 +329,19 @@
 
     window.removeEventListener('scroll', checkUserScroll)
 
-    chatRequest.updating = false
-    chatRequest.updatingMessage = ''
+    request.updating = false
+    request.updatingMessage = ''
 
-    focusInput()
+    if (request === chatRequest) focusInput()
   }
 
-  const suggestName = async (): Promise<void> => {
+  const suggestName = async (automatic = false): Promise<void> => {
+    const session = chat()
+    if (suggestingFor === session) return
+    suggestingFor = session
+    const originalName = session.name
+    // Automatic suggestions can finish while the user is sending the next prompt.
+    const request = automatic ? new ChatRequest() : chatRequest
     const suggestMessage: Message = {
       role: 'user',
       content:
@@ -324,42 +349,43 @@
       uuid: uuidv4()
     }
 
-    const suggestMessages = $currentChatMessages.slice(0, 10) // limit to first 10 messages
+    const suggestMessages = $currentChatMessages.slice(0, 10).map((message) => ({ ...message }))
     suggestMessages.push(suggestMessage)
 
-    chatRequest.updating = true
-    chatRequest.updatingMessage = 'Getting suggestion for chat name...'
-    const response = await chatRequest.sendRequest(suggestMessages, {
-      chat: chat(),
-      autoAddMessages: false,
-      streaming: false,
-      summaryRequest: true
-    })
-
     try {
-      await response.promiseToFinish()
-    } catch (e) {
-      console.error('Error generating name suggestion', e, e.stack)
-    }
-    chatRequest.updating = false
-    chatRequest.updatingMessage = ''
-    if (response.hasError()) {
-      addMessage(chatId, {
-        role: 'error',
-        content: `Unable to get suggested name: ${response.getError()}`,
-        uuid: uuidv4()
+      if (automatic) await request.setChat(session)
+      request.updating = true
+      request.updatingMessage = 'Getting suggestion for chat name...'
+      const response = await request.sendRequest(suggestMessages, {
+        chat: session,
+        autoAddMessages: false,
+        streaming: false,
+        summaryRequest: true
       })
-    } else {
-      response.getMessages().forEach((m) => {
-        const name = m.content
-          .split(/\s+/)
-          .slice(0, 8)
-          .join(' ')
-          .replace(/^[^a-z0-9!?]+|[^a-z0-9!?]+$/gi, '')
-          .trim()
-        if (name) chat().name = name
-      })
-      saveChatStore()
+      const [suggestion] = await response.promiseToFinish()
+      if (getChat(session.id) !== session || session.name !== originalName) return
+      const name = suggestion?.content
+        ?.trim()
+        .split(/\s+/)
+        .slice(0, 8)
+        .join(' ')
+        .replace(/^[^\p{L}\p{N}!?]+|[^\p{L}\p{N}!?]+$/gu, '')
+      if (name) {
+        session.name = name
+        saveChatStore()
+      }
+    } catch (error) {
+      if (!automatic && getChat(session.id) === session && !request.controller.signal.aborted) {
+        addMessage(session.id, {
+          role: 'error',
+          content: `Unable to get suggested name: ${error}`,
+          uuid: uuidv4()
+        })
+      }
+    } finally {
+      if (suggestingFor === session) suggestingFor = undefined
+      request.updating = false
+      request.updatingMessage = ''
     }
   }
 
@@ -394,30 +420,24 @@
   <ChatSettingsModal {chatId} bind:this={settingsModal} />
   <div class="chat-page" style="--running-totals: {Object.entries(chat().usage || {}).length}">
     <div class="chat-content">
-      <nav class="level chat-header">
-        <div class="level-left">
-          <div class="level-item">
-            <p class="subtitle is-5">
-              <span>{chat().name || `Chat ${chatId}`}</span>
-              <button
-                type="button"
-                class="greyscale ml-2 is-hidden has-text-weight-bold editbutton"
-                title="Rename chat"
-                onclick={promptRename}
-              >
-                <Fa icon={faPenToSquare} />
-              </button>
-              <button
-                type="button"
-                class="greyscale ml-2 is-hidden has-text-weight-bold editbutton"
-                title="Suggest a chat name"
-                onclick={suggestName}
-              >
-                <Fa icon={faLightbulb} />
-              </button>
-            </p>
-          </div>
-        </div>
+      <nav class="chat-header subtitle is-5 is-flex is-align-items-center">
+        <span class="is-clipped" title={chat().name}>{chat().name || `Chat ${chatId}`}</span>
+        <button type="button" class="greyscale ml-2 p-1" title="Rename chat" onclick={promptRename}>
+          <Fa icon={faPenToSquare} />
+        </button>
+        <button
+          type="button"
+          class="greyscale ml-2 p-1"
+          title="Suggest a chat name"
+          disabled={!!chatRequest.updating || suggestingFor === chat()}
+          onclick={() => suggestName()}
+        >
+          {#if suggestingFor === chat()}
+            <span class="is-loading"></span>
+          {:else}
+            <Fa icon={faLightbulb} />
+          {/if}
+        </button>
       </nav>
 
       <Messages {chatId} chat={chat()} />
@@ -453,7 +473,7 @@
             placeholder="[{chat().settings.model}] Type your message here..."
             rows="1"
             onkeydown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey && !isComposing(e)) {
+              if (shouldSendMessage(e, $globalStorage.ctrlEnterToSend)) {
                 e.stopPropagation()
                 submitForm()
                 e.preventDefault()
