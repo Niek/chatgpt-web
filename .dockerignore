@@ -1,0 +1,13 @@
+**
+!package.json
+!package-lock.json
+!index.html
+!vite.config.ts
+!svelte.config.js
+!tsconfig*.json
+!src/
+!src/**
+src/awesome-chatgpt-prompts/**
+!src/awesome-chatgpt-prompts/prompts.csv
+**/.DS_Store
+**/.env*
