@@ -2,6 +2,7 @@
   import {
     saveChatStore,
     chatsStorage,
+    chatSessions,
     globalStorage,
     getChat,
     addMessage,
@@ -48,7 +49,8 @@
   const chatId = $derived(parseInt(params.chatId))
 
   let chatRequest = $state(new ChatRequest())
-  let suggestingFor = $state.raw<Chat>()
+  const sessionKey = (chat: Chat) => $chatSessions.get(chat) ?? chat
+  let suggestingFor = $state.raw<Chat | symbol>()
   let input = $state<HTMLTextAreaElement>()!
   interface Recognizer {
     start(): void
@@ -277,6 +279,7 @@
     focusInput()
 
     const session = chat()
+    const key = sessionKey(session)
     const request = chatRequest
     const originalName = session.name
     const autoTitle =
@@ -318,6 +321,7 @@
           message.content?.trim() &&
           message.finish_reason !== 'abort' &&
           session === chat() &&
+          sessionKey(session) === key &&
           session.name === originalName
         ) {
           void suggestName(true)
@@ -337,8 +341,10 @@
 
   const suggestName = async (automatic = false): Promise<void> => {
     const session = chat()
-    if (suggestingFor === session) return
-    suggestingFor = session
+    const key = sessionKey(session)
+    if (suggestingFor === key) return
+    suggestingFor = key
+    const isCurrent = () => getChat(session.id) === session && sessionKey(session) === key
     const originalName = session.name
     // Automatic suggestions can finish while the user is sending the next prompt.
     const request = automatic ? new ChatRequest() : chatRequest
@@ -363,7 +369,7 @@
         summaryRequest: true
       })
       const [suggestion] = await response.promiseToFinish()
-      if (getChat(session.id) !== session || session.name !== originalName) return
+      if (!isCurrent() || session.name !== originalName) return
       const name = suggestion?.content
         ?.trim()
         .split(/\s+/)
@@ -375,7 +381,7 @@
         saveChatStore()
       }
     } catch (error) {
-      if (!automatic && getChat(session.id) === session && !request.controller.signal.aborted) {
+      if (!automatic && isCurrent() && !request.controller.signal.aborted) {
         addMessage(session.id, {
           role: 'error',
           content: `Unable to get suggested name: ${error}`,
@@ -383,7 +389,7 @@
         })
       }
     } finally {
-      if (suggestingFor === session) suggestingFor = undefined
+      if (suggestingFor === key) suggestingFor = undefined
       request.updating = false
       request.updatingMessage = ''
     }
@@ -429,10 +435,10 @@
           type="button"
           class="greyscale ml-2 p-1"
           title="Suggest a chat name"
-          disabled={!!chatRequest.updating || suggestingFor === chat()}
+          disabled={!!chatRequest.updating || suggestingFor === sessionKey(chat())}
           onclick={() => suggestName()}
         >
-          {#if suggestingFor === chat()}
+          {#if suggestingFor === sessionKey(chat())}
             <span class="chat-spinner"></span>
           {:else}
             <Fa icon={faLightbulb} />
