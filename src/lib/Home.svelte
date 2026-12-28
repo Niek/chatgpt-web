@@ -1,6 +1,8 @@
 <script lang="ts">
   import {
     apiKeyStorage,
+    globalStorage,
+    setGlobalSettingValueByKey,
     lastChatId,
     getApiBase,
     getApiKey,
@@ -211,6 +213,43 @@
       {#if apiSuccess}
         <p class="help is-success" role="status">{apiSuccess}</p>
       {/if}
+    </div>
+  </article>
+
+  <article class="message">
+    <div class="message-body">
+      <h2 class="title is-5">Chat preferences</h2>
+      <div class="field">
+        <label class="checkbox">
+          <input
+            type="checkbox"
+            checked={!!$globalStorage.ctrlEnterToSend}
+            onchange={(e) => setGlobalSettingValueByKey('ctrlEnterToSend', e.currentTarget.checked)}
+          />
+          Use Enter for a new line and Ctrl+Enter (⌘+Enter on Mac) to send
+        </label>
+      </div>
+      <div class="field">
+        <label class="label" for="auto-title">Generate chat titles automatically</label>
+        <div class="control select">
+          <select
+            id="auto-title"
+            value={$globalStorage.autoTitleAfter || 0}
+            onchange={(e) => setGlobalSettingValueByKey('autoTitleAfter', e.currentTarget.value)}
+            aria-describedby="auto-title-help"
+          >
+            <option value={0}>Off</option>
+            <option value={1}>After the first prompt</option>
+            {#each [2, 3, 4, 5] as count}
+              <option value={count}>After {count} prompts</option>
+            {/each}
+          </select>
+        </div>
+        <p class="help" id="auto-title-help">
+          Each title uses one extra request to your provider and may cost money. Chats you name
+          yourself keep their titles.
+        </p>
+      </div>
     </div>
   </article>
 

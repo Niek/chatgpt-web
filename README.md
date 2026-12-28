@@ -13,7 +13,8 @@ ChatGPT-web is a simple one-page web interface for OpenAI-compatible chat APIs. 
 ## Features
 
 - **Open source**: ChatGPT-web is open source ([GPL-3.0](/LICENSE)), so you can host it yourself and make changes as you want.
-- **Local history**: The app stores your conversation history in your browser.
+- **Local history**: Search chat titles and messages in the sidebar. Your history stays in your browser.
+- **Chat preferences**: Open **API & Chat Settings** to switch to Ctrl+Enter (⌘+Enter on Mac) to send or generate a title after one to five prompts. Automatic titles are off by default. Each uses an extra provider request that may incur a charge.
 - **Customizable**: You can customize the prompt, the temperature, and other model settings. Multiple models (including GPT-4) are supported.
 - **Bring your own provider**: Use a supported API directly and pay only for that provider's usage.
 - **Fast**: ChatGPT-web is a single-page web app, so it's [fast and responsive](https://pagespeed.web.dev/analysis/https-niek-github-io-chatgpt-web/8xv5uwrnes).

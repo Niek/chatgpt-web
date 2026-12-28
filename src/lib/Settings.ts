@@ -38,15 +38,10 @@ const getImageModelHelp = (): string => {
     : 'Enter an image model ID from your provider. Blank disables image generation.'
 }
 
-// We are adding default model names explicitly here to avoid
-// circular dependencies. Alternative would be a big refactor,
-// which we want to avoid for now.
+// Keep model IDs here to avoid a circular import with the provider catalog.
 export const getDefaultModel = async (): Promise<Model> => {
-  if (!get(apiKeyStorage)) return 'gpt-6.1-sol'
-
-  const models = await getChatModelOptions()
-  const enabledModels = models.filter((option) => !option.disabled)
   const preferredModels: Model[] = [
+    'gpt-6.2-sol',
     'gpt-6.1-sol',
     'gpt-6-sol',
     'gpt-6-luna',
@@ -59,11 +54,15 @@ export const getDefaultModel = async (): Promise<Model> => {
     'gpt-5-chat-latest',
     'gpt-4.1'
   ]
+  if (!get(apiKeyStorage)) return preferredModels[0]
+
+  const models = await getChatModelOptions()
+  const enabledModels = models.filter((option) => !option.disabled)
   const preferredModel = preferredModels.find((model) =>
     enabledModels.some((option) => option.value === model)
   )
 
-  return preferredModel || String(enabledModels[0]?.value || models[0]?.value || 'gpt-6.1-sol')
+  return preferredModel || String(enabledModels[0]?.value || preferredModels[0])
 }
 
 export const getChatSettingList = (): ChatSetting[] => {
@@ -169,6 +168,8 @@ export const globalDefaults: GlobalSettings = {
   lastProfile: 'default',
   defaultProfile: 'default',
   hideSummarized: false,
+  ctrlEnterToSend: false,
+  autoTitleAfter: 0,
   chatSort: 'created',
   provider: 'openai',
   apiBase: 'https://api.openai.com'
@@ -744,6 +745,17 @@ const globalSettingsList: GlobalSetting[] = [
     key: 'defaultProfile',
     name: 'Default Profile',
     type: 'text'
+  },
+  {
+    key: 'ctrlEnterToSend',
+    type: 'boolean'
+  },
+  {
+    key: 'autoTitleAfter',
+    type: 'number',
+    min: 0,
+    max: 5,
+    step: 1
   },
   {
     key: 'hideSummarized',
