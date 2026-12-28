@@ -6,11 +6,26 @@
     "module": "ESNext",
     "resolveJsonModule": true,
     "strictNullChecks": true,
-    "allowSyntheticDefaultImports": true,
     "noImplicitAny": false,
     "strictPropertyInitialization": false,
     "useUnknownInCatchVariables": false
   },
-  "include": ["src/**/*.d.ts", "src/**/*.ts", "src/**/*.js", "src/**/*.svelte", "vite.config.ts", "svelte.config.js"],
-  "references": [{ "path": "./tsconfig.node.json" }]
+  "include": [
+    "src/**/*.d.ts",
+    "src/**/*.ts",
+    "src/**/*.js",
+    "src/**/*.svelte",
+    "vite.config.ts",
+    "svelte.config.js"
+  ],
+  "references": [
+    {
+      "path": "./tsconfig.node.json"
+    }
+  ],
+  "contentMappers": [
+    {
+      "package": "@sveltejs/ts-content-mapper"
+    }
+  ]
 }

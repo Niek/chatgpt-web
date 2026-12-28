@@ -1,30 +1,52 @@
 <script lang="ts">
   import Code from './Code.svelte'
-  import { afterUpdate, createEventDispatcher, onMount } from 'svelte'
-  import { deleteMessage, deleteSummaryMessage, truncateFromMessage, submitExitingPromptsNow, continueMessage, updateMessages } from './Storage.svelte'
-  import { getPrice } from './Stats.svelte'
+  import { onMount } from 'svelte'
+  import {
+    deleteMessage,
+    deleteSummaryMessage,
+    truncateFromMessage,
+    submitExitingPromptsNow,
+    continueMessage,
+    updateMessages
+  } from './Storage'
+  import { getPrice } from './Stats'
   import SvelteMarkdown, { buildUnsupportedHTML } from '@humanspeak/svelte-markdown'
-  import type { Message, Model, Chat } from './Types.svelte'
+  import type { Message, Chat } from './Types'
   import Fa from 'svelte-fa'
-  import { faTrash, faDiagramPredecessor, faDiagramNext, faCircleCheck, faPaperPlane, faEye, faEyeSlash, faEllipsis, faDownload, faClipboard } from '@fortawesome/free-solid-svg-icons/index'
-  import { errorNotice, scrollToMessage } from './Util.svelte'
-  import { openModal } from 'svelte-modals/legacy'
+  import {
+    faTrash,
+    faDiagramPredecessor,
+    faDiagramNext,
+    faCircleCheck,
+    faPaperPlane,
+    faEye,
+    faEyeSlash,
+    faEllipsis,
+    faDownload,
+    faClipboard
+  } from '@fortawesome/free-solid-svg-icons/index'
+  import { errorNotice, scrollToMessage } from './Util'
+  import { openModal } from './Modals'
   import PromptConfirm from './PromptConfirm.svelte'
-  import { getImage } from './ImageStore.svelte'
-  import { getModelDetail } from './Models.svelte'
+  import { getImage } from './ImageStore'
+  import { getModelDetail } from './Models'
   import DOMPurify from 'dompurify'
 
-  export let message:Message
-  export let chatId:number
-  export let chat:Chat
+  interface Props {
+    message: Message
+    chatId: number
+    chat: Chat
+  }
 
-  $: chatSettings = chat.settings
+  const props: Props = $props()
 
-  const isError = message.role === 'error'
-  const isSystem = message.role === 'system'
-  const isUser = message.role === 'user'
-  const isAssistant = message.role === 'assistant'
-  const isImage = message.role === 'image'
+  let chatSettings = $derived(props.chat.settings)
+
+  const isError = $derived(props.message.role === 'error')
+  const isSystem = $derived(props.message.role === 'system')
+  const isUser = $derived(props.message.role === 'user')
+  const isAssistant = $derived(props.message.role === 'assistant')
+  const isImage = $derived(props.message.role === 'image')
 
   // Marked options
   const markdownOptions = {
@@ -44,8 +66,20 @@
 
   const svgBlockPattern = /(?:```(?:svg|xml)?\s*)?(<svg\b[\s\S]*?<\/svg\s*>)(?:\s*```)?/gi
   const voidHtmlElements = new Set([
-    'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input',
-    'link', 'meta', 'param', 'source', 'track', 'wbr'
+    'area',
+    'base',
+    'br',
+    'col',
+    'embed',
+    'hr',
+    'img',
+    'input',
+    'link',
+    'meta',
+    'param',
+    'source',
+    'track',
+    'wbr'
   ])
 
   const findUnclosedMarkup = (content: string): { index: number; svg: boolean } | undefined => {
@@ -59,7 +93,10 @@
       if (content.startsWith('<' + '!--', tagIndex)) {
         const commentEnd = content.indexOf('-->', tagIndex + 4)
         if (commentEnd < 0) {
-          return { index: stack[0]?.index ?? tagIndex, svg: stack.some(tag => tag.name === 'svg') }
+          return {
+            index: stack[0]?.index ?? tagIndex,
+            svg: stack.some((tag) => tag.name === 'svg')
+          }
         }
         index = commentEnd + 3
         continue
@@ -69,7 +106,10 @@
       if (!tagMatch) {
         const suffix = content.slice(tagIndex)
         if (/^<(?:\/?)$/.test(suffix) || (/^<(?:!|\?)/.test(suffix) && !suffix.includes('>'))) {
-          return { index: stack[0]?.index ?? tagIndex, svg: stack.some(tag => tag.name === 'svg') }
+          return {
+            index: stack[0]?.index ?? tagIndex,
+            svg: stack.some((tag) => tag.name === 'svg')
+          }
         }
         index = tagIndex + 1
         continue
@@ -99,13 +139,13 @@
       if (tagEnd < 0) {
         return {
           index: stack[0]?.index ?? tagIndex,
-          svg: name === 'svg' || stack.some(tag => tag.name === 'svg')
+          svg: name === 'svg' || stack.some((tag) => tag.name === 'svg')
         }
       }
 
       const tag = content.slice(tagIndex, tagEnd + 1)
       if (tag.startsWith('</')) {
-        const openIndex = stack.map(openTag => openTag.name).lastIndexOf(name)
+        const openIndex = stack.map((openTag) => openTag.name).lastIndexOf(name)
         if (openIndex >= 0) stack.splice(openIndex)
       } else if (!/\/\s*>$/.test(tag) && !voidHtmlElements.has(name)) {
         stack.push({ name, index: tagIndex })
@@ -114,15 +154,17 @@
     }
 
     if (!stack.length) return
-    return { index: stack[0].index, svg: stack.some(tag => tag.name === 'svg') }
+    return { index: stack[0].index, svg: stack.some((tag) => tag.name === 'svg') }
   }
 
   const svgDataUrl = (source: string): string => {
-    const sanitized = String(DOMPurify.sanitize(source, {
-      USE_PROFILES: { svg: true, svgFilters: true },
-      FORBID_TAGS: ['script', 'style', 'foreignobject'],
-      FORBID_ATTR: ['href', 'xlink:href']
-    }))
+    const sanitized = String(
+      DOMPurify.sanitize(source, {
+        USE_PROFILES: { svg: true, svgFilters: true },
+        FORBID_TAGS: ['script', 'style', 'foreignobject'],
+        FORBID_ATTR: ['href', 'xlink:href']
+      })
+    )
     if (!/^<svg(?:\s|>)/i.test(sanitized)) return ''
     return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(sanitized)}`
   }
@@ -138,104 +180,93 @@
     let offset = 0
     for (const match of renderableContent.matchAll(svgBlockPattern)) {
       const index = match.index || 0
-      if (index > offset) parts.push({ type: 'markdown', content: renderableContent.slice(offset, index) })
+      if (index > offset)
+        parts.push({ type: 'markdown', content: renderableContent.slice(offset, index) })
       const image = svgDataUrl(match[1])
-      parts.push(image
-        ? { type: 'svg', content: image }
-        : { type: 'markdown', content: match[0] })
+      parts.push(image ? { type: 'svg', content: image } : { type: 'markdown', content: match[0] })
       offset = index + match[0].length
     }
-    if (offset < renderableContent.length) parts.push({ type: 'markdown', content: renderableContent.slice(offset) })
+    if (offset < renderableContent.length)
+      parts.push({ type: 'markdown', content: renderableContent.slice(offset) })
     if (pendingMarkup) {
-      parts.push({ type: 'pending', content: pendingMarkup.svg ? 'Rendering SVG…' : 'Receiving markup…' })
+      parts.push({
+        type: 'pending',
+        content: pendingMarkup.svg ? 'Rendering SVG…' : 'Receiving markup…'
+      })
     }
     return parts.length ? parts : [{ type: 'markdown', content: renderableContent }]
   }
 
-  const getDisplayMessage = ():string => {
-    const content = message.content
+  const getDisplayMessage = (): string => {
+    const content = props.message.content
     if (isSystem && chatSettings.hideSystemPrompt) {
       const result = content.match(/::NOTE::[\s\S]+?::NOTE::/g)
-      return result ? result.map(r => r.replace(/::NOTE::([\s\S]+?)::NOTE::/, '$1')).join('') : '(hidden)'
+      return result
+        ? result.map((r) => r.replace(/::NOTE::([\s\S]+?)::NOTE::/, '$1')).join('')
+        : '(hidden)'
     }
     return content
   }
 
-  const dispatch = createEventDispatcher()
-  let editing = false
-  let original:string
-  let defaultModel:Model
-  let imageUrl:string
-  let refreshCounter = 0
-  let renderedContent:string
-  let renderedStreaming:boolean
-  let displayParts:DisplayPart[] = []
-
-  const updateDisplayParts = () => {
-    const content = getDisplayMessage()
-    const streaming = Boolean(message.streaming)
-    if (content === renderedContent && streaming === renderedStreaming) return
-    renderedContent = content
-    renderedStreaming = streaming
-    displayParts = buildDisplayParts(content, streaming)
-  }
+  let editing = $state(false)
+  let original: string
+  let draft = $state('')
+  const defaultModel = $derived(chatSettings.model)
+  let imageUrl = $state('')
+  const displayContent = $derived(getDisplayMessage())
+  const streaming = $derived(Boolean(props.message.streaming))
+  const displayParts = $derived(buildDisplayParts(displayContent, streaming))
 
   onMount(() => {
-    defaultModel = chatSettings.model
-    if (message?.image) {
-      getImage(message.image.id).then(i => {
+    if (props.message?.image) {
+      getImage(props.message.image.id).then((i) => {
         imageUrl = `data:${i.mediaType || 'image/png'};base64,${i.b64image}`
       })
     }
-    updateDisplayParts()
-  })
-
-  afterUpdate(() => {
-    if (message.streaming && message.content.slice(-5).includes('```')) refreshCounter++
-    updateDisplayParts()
   })
 
   const edit = () => {
-    if (message.summarized || message.streaming || editing) return
+    if (props.message.summarized || props.message.streaming || editing) return
     editing = true
-    original = message.content
+    draft = original = props.message.content
     setTimeout(() => {
-      const el = document.getElementById('edit-' + message.uuid)
-      el && el.focus()
+      const el = document.getElementById('edit-' + props.message.uuid)
+      el?.focus()
     }, 0)
   }
 
-  let dbnc
+  let saveTimer: ReturnType<typeof setTimeout>
   const update = () => {
-    clearTimeout(dbnc)
-    dbnc = setTimeout(() => { doChange() }, 250)
+    clearTimeout(saveTimer)
+    saveTimer = setTimeout(doChange, 250)
   }
 
   const doChange = () => {
-    if (message.content !== original) {
-      dispatch('change', message)
-      updateMessages(chatId)
+    if (props.message.content !== draft) {
+      props.message.content = draft
+      updateMessages(props.chatId)
     }
   }
 
   const continueIncomplete = () => {
     editing = false
-    truncateFromMessage(chatId, message.uuid)
-    $continueMessage = message.uuid
+    truncateFromMessage(props.chatId, props.message.uuid)
+    $continueMessage = props.message.uuid
   }
 
   const exit = () => {
+    clearTimeout(saveTimer)
     doChange()
     editing = false
   }
 
-  const keydown = (event:KeyboardEvent) => {
+  const keydown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') {
       if (!editing) return
       event.stopPropagation()
       event.preventDefault()
-      message.content = original
-      editing = false
+      draft = original
+      exit()
     }
     if (event.ctrlKey && event.key === 'Enter') {
       if (!editing) return
@@ -252,40 +283,44 @@
   const editOnDoubleTap = () => {
     const now: number = new Date().getTime()
     const timesince: number = now - lastTap
-    if ((timesince < 400) && (timesince > 0)) {
+    if (timesince < 400 && timesince > 0) {
       edit()
     }
     lastTap = new Date().getTime()
   }
 
-  let waitingForDeleteConfirm:any = 0
+  let waitingForDeleteConfirm: any = $state(0)
 
   const checkDelete = () => {
-    clearTimeout(waitingForTruncateConfirm); waitingForTruncateConfirm = 0
+    clearTimeout(waitingForTruncateConfirm)
+    waitingForTruncateConfirm = 0
     if (!waitingForDeleteConfirm) {
       // wait a second for another click to avoid accidental deletes
-      waitingForDeleteConfirm = setTimeout(() => { waitingForDeleteConfirm = 0 }, 1000)
+      waitingForDeleteConfirm = setTimeout(() => {
+        waitingForDeleteConfirm = 0
+      }, 1000)
       return
     }
     clearTimeout(waitingForDeleteConfirm)
     waitingForDeleteConfirm = 0
-    if (message.summarized) {
+    if (props.message.summarized) {
       // is in a summary, so we're summarized
-      errorNotice('Sorry, you can\'t delete a summarized message')
+      errorNotice("Sorry, you can't delete a summarized message")
       return
     }
-    if (message.summary) {
+    if (props.message.summary) {
       // We're linked to messages we're a summary of
       openModal(PromptConfirm, {
         title: 'Delete Summary',
-        message: '<p>Are you sure you want to delete this summary?</p><p>Your session may be too long to submit again after you do.</p>',
+        message:
+          '<p>Are you sure you want to delete this summary?</p><p>Your session may be too long to submit again after you do.</p>',
         asHtml: true,
         class: 'is-warning',
         confirmButtonClass: 'is-warning',
         confirmButton: 'Delete Summary',
         onConfirm: () => {
           try {
-            deleteSummaryMessage(chatId, message.uuid)
+            deleteSummaryMessage(props.chatId, props.message.uuid)
           } catch (e) {
             errorNotice('Unable to delete summary:', e)
           }
@@ -293,50 +328,57 @@
       })
     } else {
       try {
-        deleteMessage(chatId, message.uuid)
+        deleteMessage(props.chatId, props.message.uuid)
       } catch (e) {
         errorNotice('Unable to delete:', e)
       }
     }
   }
 
-  let waitingForTruncateConfirm:any = 0
+  let waitingForTruncateConfirm: any = $state(0)
 
   const checkTruncate = () => {
-    clearTimeout(waitingForDeleteConfirm); waitingForDeleteConfirm = 0
+    clearTimeout(waitingForDeleteConfirm)
+    waitingForDeleteConfirm = 0
     if (!waitingForTruncateConfirm) {
       // wait a second for another click to avoid accidental deletes
-      waitingForTruncateConfirm = setTimeout(() => { waitingForTruncateConfirm = 0 }, 1000)
+      waitingForTruncateConfirm = setTimeout(() => {
+        waitingForTruncateConfirm = 0
+      }, 1000)
       return
     }
     clearTimeout(waitingForTruncateConfirm)
     waitingForTruncateConfirm = 0
-    if (message.summarized) {
+    if (props.message.summarized) {
       // is in a summary, so we're summarized
-      errorNotice('Sorry, you can\'t truncate a summarized message')
+      errorNotice("Sorry, you can't truncate a summarized message")
       return
     }
     try {
-      truncateFromMessage(chatId, message.uuid)
+      truncateFromMessage(props.chatId, props.message.uuid)
       $submitExitingPromptsNow = true
     } catch (e) {
       errorNotice('Unable to delete:', e)
     }
   }
 
-  const setSuppress = (value:boolean) => {
-    if (message.summarized) {
+  const setSuppress = (value: boolean) => {
+    if (props.message.summarized) {
       // is in a summary, so we're summarized
-      errorNotice('Sorry, you can\'t suppress a summarized message')
+      errorNotice("Sorry, you can't suppress a summarized message")
       return
     }
-    message.suppress = value
-    updateMessages(chatId)
+    props.message.suppress = value
+    updateMessages(props.chatId)
   }
 
   const downloadImage = () => {
-    const filename = (message?.content || `${chat.name}-image-${message?.image?.id}`)
-      .replace(/([^a-z0-9- ]|\.)+/gi, '_').trim().slice(0, 80)
+    const filename = (
+      props.message?.content || `${props.chat.name}-image-${props.message?.image?.id}`
+    )
+      .replace(/([^a-z0-9- ]|\.)+/gi, '_')
+      .trim()
+      .slice(0, 80)
     const a = document.createElement('a')
     a.download = `${filename}.png`
     a.href = imageUrl
@@ -351,61 +393,71 @@
       edit()
     }
   }
-
 </script>
 
 <article
-  id="{'message-' + message.uuid}"
-  class="message chat-message" 
-  class:is-info={isUser}
-  class:is-success={isAssistant || isImage}
-  class:is-warning={isSystem}
-  class:is-danger={isError}
-  class:user-message={isUser || isSystem}
-  class:assistant-message={isError || isAssistant || isImage}
-  class:summarized={message.summarized}
-  class:suppress={message.suppress} 
-  class:editing={editing}
-  class:streaming={message.streaming}
-  class:incomplete={message.finish_reason === 'length'}
+  id={'message-' + props.message.uuid}
+  class={[
+    'message chat-message',
+    {
+      'is-info': isUser,
+      'is-success': isAssistant || isImage,
+      'is-warning': isSystem,
+      'is-danger': isError,
+      'user-message': isUser || isSystem,
+      'assistant-message': isError || isAssistant || isImage,
+      summarized: props.message.summarized,
+      suppress: props.message.suppress,
+      editing: editing,
+      streaming: props.message.streaming,
+      incomplete: props.message.finish_reason === 'length'
+    }
+  ]}
 >
   <div class="message-body content">
- 
     {#if editing}
-      <form class="message-edit" on:submit|preventDefault={update}>
+      <form
+        class="message-edit"
+        onsubmit={(event) => {
+          event.preventDefault()
+          update()
+        }}
+      >
         <div
-          id={'edit-' + message.uuid}
+          id={'edit-' + props.message.uuid}
           class="message-editor"
-          bind:innerText={message.content}
+          bind:innerText={draft}
           contenteditable
-          on:input={update}
-          on:blur={exit}
-          on:keydown={keydown}
+          oninput={update}
+          onblur={exit}
+          onkeydown={keydown}
           role="textbox"
           tabindex="0"
           aria-label="Edit message"
         ></div>
       </form>
-        {#if imageUrl}
-          <img src={imageUrl} alt="">
-        {/if}
+      {#if imageUrl}
+        <img src={imageUrl} alt="" />
+      {/if}
     {:else}
-      <div 
-        class="message-display" 
-        on:touchend={editOnDoubleTap}
-        on:dblclick|preventDefault={() => edit()}
-        on:keydown={editOnKeydown}
+      <div
+        class="message-display"
+        ontouchend={editOnDoubleTap}
+        ondblclick={(event) => {
+          event.preventDefault()
+          edit()
+        }}
+        onkeydown={editOnKeydown}
         role="button"
         tabindex="0"
         aria-label="Edit message"
       >
-        {#if message.summary && !message.summary.length}
-        <p><b>Summarizing...</b></p>
+        {#if props.message.summary && !props.message.summary.length}
+          <p><b>Summarizing...</b></p>
         {/if}
-        {#key refreshCounter}
         {#each displayParts as part}
           {#if part.type === 'svg'}
-            <img class="generated-svg" src={part.content} alt="Generated SVG">
+            <img class="generated-svg" src={part.content} alt="Generated SVG" />
           {:else if part.type === 'pending'}
             <p class="streaming-markup">{part.content}</p>
           {:else}
@@ -416,106 +468,110 @@
             />
           {/if}
         {/each}
-        {/key}
         {#if imageUrl}
-          <img src={imageUrl} alt="">
+          <img src={imageUrl} alt="" />
         {/if}
-    </div>
+      </div>
     {/if}
     {#if isSystem}
       <p class="is-size-7 message-note">System Prompt</p>
-    {:else if message.usage}
+    {:else if props.message.usage}
       <p class="is-size-7 message-note">
-        <em>{getModelDetail(message.model || '').label || message.model || defaultModel}</em> using <span class="has-text-weight-bold">{message.usage.total_tokens}</span>
-        tokens ~= <span class="has-text-weight-bold">${getPrice(message.usage, message.model || defaultModel).toFixed(6)}</span>
+        <em>
+          {getModelDetail(props.message.model || '').label || props.message.model || defaultModel}
+        </em>
+        using <span class="has-text-weight-bold">{props.message.usage.total_tokens}</span> tokens ~=
+        <span class="has-text-weight-bold">
+          ${getPrice(props.message.usage, props.message.model || defaultModel).toFixed(6)}
+        </span>
       </p>
     {/if}
   </div>
   <div class="tool-drawer-mask"></div>
   <div class="tool-drawer">
     <div class="button-pack">
-      {#if message.finish_reason === 'length' || message.finish_reason === 'abort'}
-      <button
-        type="button"
-        title="Continue "
-        class="msg-incomplete button is-small"
-        on:click={() => {
-          continueIncomplete()
-        }}
-      >
-      <span class="icon"><Fa icon={faEllipsis} /></span>
-      </button>
+      {#if props.message.finish_reason === 'length' || props.message.finish_reason === 'abort'}
+        <button
+          type="button"
+          title="Continue "
+          class="msg-incomplete button is-small"
+          onclick={() => {
+            continueIncomplete()
+          }}
+        >
+          <span class="icon"><Fa icon={faEllipsis} /></span>
+        </button>
       {/if}
-      {#if message.summarized}
-      <button
-        type="button"
-        title="Jump to summary"
-        class="msg-summary button is-small"
-        on:click={() => {
-          scrollToMessage(message.summarized)
-        }}
-      >
-      <span class="icon"><Fa icon={faDiagramNext} /></span>
-      </button>
+      {#if props.message.summarized}
+        <button
+          type="button"
+          title="Jump to summary"
+          class="msg-summary button is-small"
+          onclick={() => {
+            scrollToMessage(props.message.summarized)
+          }}
+        >
+          <span class="icon"><Fa icon={faDiagramNext} /></span>
+        </button>
       {/if}
-      {#if message.summary}
-      <button
-        type="button"
-        title="Jump to summarized"
-        class="msg-summarized button is-small"
-        on:click={() => {
-          scrollToMessage(message.summary)
-        }}
-      >
-      <span class="icon"><Fa icon={faDiagramPredecessor} /></span>
-      </button>
+      {#if props.message.summary}
+        <button
+          type="button"
+          title="Jump to summarized"
+          class="msg-summarized button is-small"
+          onclick={() => {
+            scrollToMessage(props.message.summary)
+          }}
+        >
+          <span class="icon"><Fa icon={faDiagramPredecessor} /></span>
+        </button>
       {/if}
-      {#if !message.summarized}
-      <button
-        type="button"
-        title="Delete this message"
-        class="msg-delete button is-small"
-        on:click={() => {
-          checkDelete()
-        }}
-      >
-      {#if waitingForDeleteConfirm}
-      <span class="icon"><Fa icon={faCircleCheck} /></span>
-      {:else}
-      <span class="icon"><Fa icon={faTrash} /></span>
+      {#if !props.message.summarized}
+        <button
+          type="button"
+          title="Delete this message"
+          class="msg-delete button is-small"
+          onclick={() => {
+            checkDelete()
+          }}
+        >
+          {#if waitingForDeleteConfirm}
+            <span class="icon"><Fa icon={faCircleCheck} /></span>
+          {:else}
+            <span class="icon"><Fa icon={faTrash} /></span>
+          {/if}
+        </button>
       {/if}
-      </button>
-      {/if}
-      {#if !isImage && !message.summarized && !isError}
+      {#if !isImage && !props.message.summarized && !isError}
         <button
           type="button"
           title="Truncate from here and send"
           class="msg-truncate button is-small"
-          on:click={() => {
+          onclick={() => {
             checkTruncate()
           }}
         >
-        {#if waitingForTruncateConfirm}
-        <span class="icon"><Fa icon={faCircleCheck} /></span>
-        {:else}
-        <span class="icon"><Fa icon={faPaperPlane} /></span>
-        {/if}
+          {#if waitingForTruncateConfirm}
+            <span class="icon"><Fa icon={faCircleCheck} /></span>
+          {:else}
+            <span class="icon"><Fa icon={faPaperPlane} /></span>
+          {/if}
         </button>
       {/if}
-      {#if !isImage && !message.summarized && !isSystem && !isError}
+      {#if !isImage && !props.message.summarized && !isSystem && !isError}
         <button
           type="button"
-          title={(message.suppress ? 'Uns' : 'S') + 'uppress message from submission'}
+          title={(props.message.suppress ? 'Uns' : 'S') + 'uppress message from submission'}
           class="msg-supress button is-small"
-          on:click={() => {
-            setSuppress(!message.suppress)
+          onclick={() => {
+            setSuppress(!props.message.suppress)
           }}
         >
-        {#if message.suppress}
-        <span class="icon"><Fa icon={faEye} /></span>
-        {:else}
-        <span class="icon"><Fa icon={faEyeSlash} /></span>
-        {/if}
+          {#if props.message.suppress}
+            <span class="icon"><Fa icon={faEye} /></span>
+          {:else}
+            <span class="icon"><Fa icon={faEyeSlash} /></span>
+          {/if}
         </button>
       {/if}
       {#if !isImage}
@@ -523,11 +579,11 @@
           type="button"
           title="Copy to Clipboard"
           class="msg-image button is-small"
-          on:click={() => {
-            navigator.clipboard.writeText(message.content)
+          onclick={() => {
+            navigator.clipboard.writeText(props.message.content)
           }}
         >
-        <span class="icon"><Fa icon={faClipboard} /></span>
+          <span class="icon"><Fa icon={faClipboard} /></span>
         </button>
       {/if}
       {#if imageUrl}
@@ -535,14 +591,13 @@
           type="button"
           title="Download Image"
           class="msg-image button is-small"
-          on:click={() => {
+          onclick={() => {
             downloadImage()
           }}
         >
-        <span class="icon"><Fa icon={faDownload} /></span>
+          <span class="icon"><Fa icon={faDownload} /></span>
         </button>
       {/if}
-      </div>
-
+    </div>
   </div>
 </article>

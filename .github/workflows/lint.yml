@@ -17,8 +17,8 @@ jobs:
         with:
           node-version: '26'
 
-      - name: Lint
-        run: npm ci && npx eslint .
-      
-      - name: Build
-        run: npm run build
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run check
+      - run: npm run build

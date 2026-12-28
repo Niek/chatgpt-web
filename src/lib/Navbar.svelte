@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { pinMainMenu } from './Storage.svelte'
+  import { pinMainMenu } from './Storage'
   import logo from '../assets/logo.svg'
   import ChatOptionMenu from './ChatOptionMenu.svelte'
   import Fa from 'svelte-fa'
@@ -10,19 +10,30 @@
 <nav class="navbar is-fixed-top" aria-label="main navigation">
   <div class="navbar-brand">
     <div class="navbar-item">
-      
       {#if $pinMainMenu}
-      <button class="button" on:click|stopPropagation={() => { $pinMainMenu = false }}>
-        <span class="icon">
-          <Fa icon={faXmark} />
-        </span>
-      </button>
+        <button
+          class="button"
+          onclick={(event) => {
+            event.stopPropagation()
+            $pinMainMenu = false
+          }}
+        >
+          <span class="icon">
+            <Fa icon={faXmark} />
+          </span>
+        </button>
       {:else}
-      <button class="button" on:click|stopPropagation={() => { $pinMainMenu = true }}>
-        <span class="icon">
-          <Fa icon={faBars} />
-        </span>
-      </button>
+        <button
+          class="button"
+          onclick={(event) => {
+            event.stopPropagation()
+            $pinMainMenu = true
+          }}
+        >
+          <span class="icon">
+            <Fa icon={faBars} />
+          </span>
+        </button>
       {/if}
     </div>
     <a class="navbar-item" href="#/">

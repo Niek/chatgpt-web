@@ -1,19 +1,35 @@
-<script context="module" lang="ts">
-import { setImage } from './ImageStore.svelte'
-import { countTokens, getModelDetail } from './Models.svelte'
+import { setImage } from './ImageStore'
+import { countTokens, getModelDetail } from './Models'
 // TODO: Integrate API calls
-import { addMessage, getLatestKnownModel, setLatestKnownModel, subtractRunningTotal, updateMessages, updateRunningTotal } from './Storage.svelte'
-import type { Chat, ChatCompletionOpts, ChatImage, GeneratedImage, Message, Model, Response, Usage } from './Types.svelte'
+import {
+  addMessage,
+  getLatestKnownModel,
+  setLatestKnownModel,
+  subtractRunningTotal,
+  updateMessages,
+  updateRunningTotal
+} from './Storage'
+import type {
+  Chat,
+  ChatCompletionOpts,
+  ChatImage,
+  GeneratedImage,
+  Message,
+  Model,
+  Response,
+  Usage
+} from './Types'
 import { v4 as uuidv4 } from 'uuid'
 
 export class ChatCompletionResponse {
-  constructor (opts: ChatCompletionOpts) {
+  constructor(opts: ChatCompletionOpts) {
     this.opts = opts
     this.chat = opts.chat
     this.messages = []
     if (opts.fillMessage) {
       this.messages.push(opts.fillMessage)
-      this.offsetTotals = opts.fillMessage.usage && JSON.parse(JSON.stringify(opts.fillMessage.usage))
+      this.offsetTotals =
+        opts.fillMessage.usage && JSON.parse(JSON.stringify(opts.fillMessage.usage))
       this.isFill = true
     }
     if (opts.onMessageChange) this.messageChangeListeners.push(opts.onMessageChange)
@@ -35,7 +51,7 @@ export class ChatCompletionResponse {
 
   private setModel = (model: Model) => {
     if (!model) return
-    !this.model && setLatestKnownModel(this.chat.settings.model, model)
+    if (!this.model) setLatestKnownModel(this.chat.settings.model, model)
     this.lastModel = this.model || model
     this.model = model
   }
@@ -47,12 +63,12 @@ export class ChatCompletionResponse {
     this.errorResolver = reject
   })
 
-  private promptTokenCount:number
+  private promptTokenCount: number
   private finished = false
   private messageChangeListeners: ((m: Message[]) => void)[] = []
   private finishListeners: ((m: Message[]) => void)[] = []
 
-  private initialFillMerge (existingContent:string, newContent:string):string {
+  private initialFillMerge(existingContent: string, newContent: string): string {
     const modelDetail = getModelDetail(this.model)
     if (!this.didFill && this.isFill && modelDetail.preFillMerge) {
       existingContent = modelDetail.preFillMerge(existingContent, newContent)
@@ -61,15 +77,20 @@ export class ChatCompletionResponse {
     return existingContent
   }
 
-  setPromptTokenCount (tokens:number) {
+  setPromptTokenCount(tokens: number) {
     this.promptTokenCount = tokens
   }
 
-  getPromptTokenCount (): number {
+  getPromptTokenCount(): number {
     return this.promptTokenCount
   }
 
-  async updateImageFromSyncResponse (images: GeneratedImage[], prompt: string, model: Model, usage: Usage) {
+  async updateImageFromSyncResponse(
+    images: GeneratedImage[],
+    prompt: string,
+    model: Model,
+    usage: Usage
+  ) {
     this.model = model
     for (let i = 0; i < images.length; i++) {
       const message = {
@@ -78,9 +99,7 @@ export class ChatCompletionResponse {
         content: prompt,
         image: await setImage(this.chat.id, images[i] as ChatImage),
         model,
-        usage: i === 0
-          ? { ...usage }
-          : { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 }
+        usage: i === 0 ? { ...usage } : { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 }
       } as Message
       this.messages[i] = message
       if (this.opts.autoAddMessages) addMessage(this.chat.id, message)
@@ -89,7 +108,7 @@ export class ChatCompletionResponse {
     this.finish()
   }
 
-  updateFromSyncResponse (response: Response) {
+  updateFromSyncResponse(response: Response) {
     this.setModel(response.model)
     if (!response.choices) {
       return this.updateFromError(response?.error?.message || 'unexpected response from API')
@@ -100,14 +119,18 @@ export class ChatCompletionResponse {
       if (exitingMessage) {
         message.content = this.initialFillMerge(message.content, choice.message.content)
         message.content += choice.message.content
-        message.usage = message.usage || {
-          prompt_tokens: 0,
-          completion_tokens: 0,
-          total_tokens: 0
-        } as Usage
+        message.usage =
+          message.usage ||
+          ({
+            prompt_tokens: 0,
+            completion_tokens: 0,
+            total_tokens: 0
+          } as Usage)
         message.usage.completion_tokens += response?.usage?.completion_tokens || 0
-        message.usage.prompt_tokens = (response?.usage?.prompt_tokens || 0) + (this.offsetTotals?.prompt_tokens || 0)
-        message.usage.total_tokens = (response?.usage?.total_tokens || 0) + (this.offsetTotals?.total_tokens || 0)
+        message.usage.prompt_tokens =
+          (response?.usage?.prompt_tokens || 0) + (this.offsetTotals?.prompt_tokens || 0)
+        message.usage.total_tokens =
+          (response?.usage?.total_tokens || 0) + (this.offsetTotals?.total_tokens || 0)
       } else {
         message.content = choice.message.content
         message.usage = response.usage
@@ -122,19 +145,23 @@ export class ChatCompletionResponse {
     this.finish()
   }
 
-  updateFromAsyncResponse (response: Response) {
+  updateFromAsyncResponse(response: Response) {
     let completionTokenCount = 0
     this.setModel(response.model)
     if (!response.choices || response?.error) {
-      return this.updateFromError(response?.error?.message || 'unexpected streaming response from API')
+      return this.updateFromError(
+        response?.error?.message || 'unexpected streaming response from API'
+      )
     }
     response.choices?.forEach((choice, i) => {
-      const message = this.messages[i] || {
-        role: 'assistant',
-        content: '',
-        uuid: uuidv4()
-      } as Message
-      choice.delta?.role && (message.role = choice.delta.role)
+      const message =
+        this.messages[i] ||
+        ({
+          role: 'assistant',
+          content: '',
+          uuid: uuidv4()
+        } as Message)
+      if (choice.delta?.role) message.role = choice.delta.role
       if (choice.delta?.content) {
         message.content = this.initialFillMerge(message.content, choice.delta?.content)
         message.content += choice.delta.content
@@ -148,7 +175,7 @@ export class ChatCompletionResponse {
     // total up the tokens
     const promptTokens = this.promptTokenCount + (this.offsetTotals?.prompt_tokens || 0)
     const totalTokens = promptTokens + completionTokenCount
-    this.messages.forEach(m => {
+    this.messages.forEach((m) => {
       m.usage = {
         completion_tokens: completionTokenCount,
         total_tokens: totalTokens,
@@ -156,12 +183,12 @@ export class ChatCompletionResponse {
       } as Usage
       if (this.opts.autoAddMessages) addMessage(this.chat.id, m)
     })
-    const finished = !this.messages.find(m => m.streaming)
+    const finished = !this.messages.find((m) => m.streaming)
     this.notifyMessageChange()
     if (finished) this.finish()
   }
 
-  updateFromError (errorMessage: string): void {
+  updateFromError(errorMessage: string): void {
     if (this.finished || this.error) return
     this.error = errorMessage
     if (this.opts.autoAddMessages) {
@@ -175,8 +202,8 @@ export class ChatCompletionResponse {
     setTimeout(() => this.finish('abort'), 200) // give others a chance to signal the finish first
   }
 
-  updateFromClose (force: boolean = false): void {
-    if (!this.finished && !this.error && !this.messages?.find(m => m.content)) {
+  updateFromClose(force: boolean = false): void {
+    if (!this.finished && !this.error && !this.messages?.find((m) => m.content)) {
       if (!force) return setTimeout(() => this.updateFromClose(true), 300) as any
       if (!this.finished) return this.updateFromError('Unexpected connection termination')
     }
@@ -186,8 +213,7 @@ export class ChatCompletionResponse {
   onMessageChange = (listener: (m: Message[]) => void): number =>
     this.messageChangeListeners.push(listener)
 
-  onFinish = (listener: (m: Message[]) => void): number =>
-    this.finishListeners.push(listener)
+  onFinish = (listener: (m: Message[]) => void): number => this.finishListeners.push(listener)
 
   promiseToFinish = (): Promise<Message[]> => this.finishPromise
 
@@ -197,13 +223,13 @@ export class ChatCompletionResponse {
   hasError = (): boolean => !!this.error
   getMessages = (): Message[] => this.messages
 
-  private notifyMessageChange (): void {
+  private notifyMessageChange(): void {
     this.messageChangeListeners.forEach((listener) => {
       listener(this.messages)
     })
   }
 
-  private notifyFinish (): void {
+  private notifyFinish(): void {
     this.finishListeners.forEach((listener) => {
       listener(this.messages)
     })
@@ -211,7 +237,7 @@ export class ChatCompletionResponse {
 
   finish = (reason: string = ''): void => {
     if (this.finished) return
-    this.messages.forEach(m => {
+    this.messages.forEach((m) => {
       m.streaming = false
       if (reason) m.finish_reason = reason
     }) // make sure all are marked stopped
@@ -220,7 +246,13 @@ export class ChatCompletionResponse {
     const message = this.messages[0]
     const model = this.model || getLatestKnownModel(this.chat.settings.model)
     if (message) {
-      if (this.isFill && this.lastModel === this.model && this.offsetTotals && model && message.usage) {
+      if (
+        this.isFill &&
+        this.lastModel === this.model &&
+        this.offsetTotals &&
+        model &&
+        message.usage
+      ) {
         // Need to subtract some previous message totals before we add new combined message totals
         subtractRunningTotal(this.chat.id, this.offsetTotals, model)
       }
@@ -230,7 +262,7 @@ export class ChatCompletionResponse {
       // this.model is set when we received a valid response. If we've made it that
       //  far, we'll assume we've been charged for the prompts sent.
       // This could under-count in some cases.
-      const usage:Usage = {
+      const usage: Usage = {
         prompt_tokens: this.promptTokenCount,
         completion_tokens: 0, // We have no idea if there are any to count
         total_tokens: this.promptTokenCount
@@ -245,4 +277,3 @@ export class ChatCompletionResponse {
     }
   }
 }
-</script>

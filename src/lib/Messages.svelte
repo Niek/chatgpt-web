@@ -1,19 +1,25 @@
 <script lang="ts">
   // Iterate messages
-  import type { Message, Chat } from './Types.svelte'
-  import { globalStorage } from './Storage.svelte'
+  import type { Chat } from './Types'
+  import { globalStorage, currentChatMessages } from './Storage'
   import EditMessage from './EditMessage.svelte'
 
-  export let messages : Message[]
-  export let chatId: number
-  export let chat: Chat
-  
-  $: chatSettings = chat.settings
+  interface Props {
+    chatId: number
+    chat: Chat
+  }
 
+  let { chatId, chat }: Props = $props()
+
+  let chatSettings = $derived(chat.settings)
 </script>
 
-{#each messages as message, i}
-  {#if !((message.summarized) && $globalStorage.hideSummarized) && !(i === 0 && message.role === 'system' && !chatSettings.useSystemPrompt)}
-  {#key message.uuid}<EditMessage bind:message={message} chatId={chatId} chat={chat} />{/key}
+<!-- Streaming mutates existing messages. Read the store-backed array on each update. -->
+{#each $currentChatMessages as message, i (message.uuid)}
+  {#if
+    !($currentChatMessages[i].summarized && $globalStorage.hideSummarized) &&
+    !(i === 0 && $currentChatMessages[i].role === 'system' && !chatSettings.useSystemPrompt)
+  }
+    <EditMessage message={$currentChatMessages[i]} {chatId} {chat} />
   {/if}
 {/each}

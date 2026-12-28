@@ -1,4 +1,13 @@
-export type ProviderId = 'openai' | 'anthropic' | 'xai' | 'gemini' | 'mistral' | 'apipie' | 'openrouter' | 'orcarouter' | 'custom'
+export type ProviderId =
+  | 'openai'
+  | 'anthropic'
+  | 'xai'
+  | 'gemini'
+  | 'mistral'
+  | 'apipie'
+  | 'openrouter'
+  | 'orcarouter'
+  | 'custom'
 
 export type ImageProvider = {
   endpoint: string
@@ -49,7 +58,8 @@ export const providers: Provider[] = [
     endpoints: openAiEndpoints,
     documentationUrl: 'https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk',
     apiKeyUrl: 'https://console.anthropic.com/settings/keys',
-    compatibilityNotice: 'Anthropic supports the OpenAI SDK primarily for testing and comparison. Some OpenAI fields are ignored or translated.',
+    compatibilityNotice:
+      'Anthropic supports the OpenAI SDK primarily for testing and comparison. Some OpenAI fields are ignored or translated.',
     apiKeyHeader: 'x-api-key',
     headers: {
       'anthropic-version': '2023-06-01',
@@ -133,10 +143,13 @@ export const providers: Provider[] = [
   }
 ]
 
-const providerLookup = providers.reduce((lookup, provider) => {
-  lookup[provider.id] = provider
-  return lookup
-}, {} as Record<ProviderId, Provider>)
+const providerLookup = providers.reduce(
+  (lookup, provider) => {
+    lookup[provider.id] = provider
+    return lookup
+  },
+  {} as Record<ProviderId, Provider>
+)
 
 export const isProviderId = (value: unknown): value is ProviderId => {
   return typeof value === 'string' && value in providerLookup

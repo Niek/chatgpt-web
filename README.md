@@ -13,33 +13,33 @@ ChatGPT-web is a simple one-page web interface for OpenAI-compatible chat APIs. 
 
 ## Features
 
-* **Open source**: ChatGPT-web is open source ([GPL-3.0](/LICENSE)), so you can host it yourself and make changes as you want.
-* **Private**: All chats and messages are stored in your browser's local storage, so everything is private.
-* **Customizable**: You can customize the prompt, the temperature, and other model settings. Multiple models (including GPT-4) are supported.
-* **Bring your own provider**: Use a supported API directly and pay only for that provider's usage.
-* **Fast**: ChatGPT-web is a single-page web app, so it's [fast and responsive](https://pagespeed.web.dev/analysis/https-niek-github-io-chatgpt-web/8xv5uwrnes).
-* **Mobile-friendly**: ChatGPT-web is mobile-friendly, so you can use it on your phone.
-* **Voice input**: ChatGPT-web supports voice input, so you can talk to ChatGPT. It will also talk back to you.
-* **Pre-selected prompts**: ChatGPT-web comes with a list of [pre-selected prompts](https://github.com/f/awesome-chatgpt-prompts), so you can get started quickly.
-* **Export**: ChatGPT-web can export chats as a Markdown file, so you can share them with others.
-* **Code**: ChatGPT-web recognizes and highlights code blocks and allows you to copy them with one click.
-* **Desktop app**: ChatGPT-web can be bundled as a desktop app, so you can use it outside of the browser.
-* **Image generation**: Generate images through OpenAI, xAI, Google Gemini, OpenRouter, or a compatible custom endpoint by prompting "show me an image of ...".
-* **Streaming**: ChatGPT-web can stream the response from the API, so you can see the response as it's being generated.
+- **Open source**: ChatGPT-web is open source ([GPL-3.0](/LICENSE)), so you can host it yourself and make changes as you want.
+- **Private**: All chats and messages are stored in your browser's local storage, so everything is private.
+- **Customizable**: You can customize the prompt, the temperature, and other model settings. Multiple models (including GPT-4) are supported.
+- **Bring your own provider**: Use a supported API directly and pay only for that provider's usage.
+- **Fast**: ChatGPT-web is a single-page web app, so it's [fast and responsive](https://pagespeed.web.dev/analysis/https-niek-github-io-chatgpt-web/8xv5uwrnes).
+- **Mobile-friendly**: ChatGPT-web is mobile-friendly, so you can use it on your phone.
+- **Voice input**: ChatGPT-web supports voice input, so you can talk to ChatGPT. It will also talk back to you.
+- **Pre-selected prompts**: ChatGPT-web comes with a list of [pre-selected prompts](https://github.com/f/awesome-chatgpt-prompts), so you can get started quickly.
+- **Export**: ChatGPT-web can export chats as a Markdown file, so you can share them with others.
+- **Code**: ChatGPT-web recognizes and highlights code blocks and allows you to copy them with one click.
+- **Desktop app**: ChatGPT-web can be bundled as a desktop app, so you can use it outside of the browser.
+- **Image generation**: Generate images through OpenAI, xAI, Google Gemini, OpenRouter, or a compatible custom endpoint by prompting "show me an image of ...".
+- **Streaming**: ChatGPT-web can stream the response from the API, so you can see the response as it's being generated.
 
 ## Supported providers
 
 The setup screen has presets for:
 
-* [OpenAI](https://platform.openai.com/docs/api-reference)
-* [Anthropic](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk)
-* [xAI](https://docs.x.ai/docs/api-reference)
-* [Google Gemini](https://ai.google.dev/gemini-api/docs/openai)
-* [Mistral AI](https://docs.mistral.ai/api)
-* [APIpie](https://apipie.ai/)
-* [OpenRouter](https://openrouter.ai/docs/quickstart)
-* [OrcaRouter](https://docs.orcarouter.ai/)
-* Any custom OpenAI-compatible API
+- [OpenAI](https://platform.openai.com/docs/api-reference)
+- [Anthropic](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk)
+- [xAI](https://docs.x.ai/docs/api-reference)
+- [Google Gemini](https://ai.google.dev/gemini-api/docs/openai)
+- [Mistral AI](https://docs.mistral.ai/api)
+- [APIpie](https://apipie.ai/)
+- [OpenRouter](https://openrouter.ai/docs/quickstart)
+- [OrcaRouter](https://docs.orcarouter.ai/)
+- Any custom OpenAI-compatible API
 
 Anthropic's compatibility layer is intended primarily for testing and comparison. Some OpenAI request fields are ignored or translated; see [Anthropic's compatibility documentation](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk) for the current limitations.
 
@@ -58,6 +58,12 @@ npm ci
 npm run dev
 ```
 
+### Checking and formatting changes
+
+Run `npm run lint` to check JavaScript, TypeScript and Svelte script blocks with Oxlint. Run `npm run check` for Svelte and TypeScript diagnostics, including templates.
+
+Use `npm run format` to apply Oxfmt or `npm run format:check` to check formatting without writing files. CI runs all three checks before building. Oxlint and Svelte warnings fail the build.
+
 ### Preparing the Production Build
 
 To compile the project for production, ensuring optimal performance:
@@ -66,11 +72,11 @@ To compile the project for production, ensuring optimal performance:
 npm run build
 ```
 
-This command generates a `dist` folder containing the production build of your project, ready for deployment.
+Deploy the entire `dist` folder, including the `.bin` file in `assets`. The app loads the compressed tokenizer vocabulary from that file when you first send a message.
 
 ### Updating pre-selected prompts
 
-The *[prompts.chat](/src/awesome-chatgpt-prompts/)* data provides the pre-selected prompts shown in the chat interface. The bundled list contains the 100 most-upvoted text prompts from the public prompts.chat API.
+The _[prompts.chat](/src/awesome-chatgpt-prompts/)_ data provides the pre-selected prompts shown in the chat interface. The bundled list contains the 100 most-upvoted text prompts from the public prompts.chat API.
 
 To refresh the bundled snapshot, run:
 
@@ -96,34 +102,34 @@ Upon successfully running the Docker Compose command, the local version of the w
 
 For instances where immediate API responses are preferred, consider utilizing the mocked API. Follow the steps below to configure and customize your mocked API responses:
 
-* **Configuration**:
-  * Open the `.env` file located at the project's root.
-  * Assign the key `VITE_PROVIDER=custom`.
-  * Assign the key `VITE_API_BASE=http://localhost:5174` to redirect requests to the mocked API.
-  * Assign any non-empty value to `VITE_API_KEY`.
-  * Execute `docker compose up -d mocked_api` to start the mocked API service.
-  * To test image generation, set the chat's Image Generation Model to `mock-image` and prompt "show me an image of ...".
-  * To test safe inline SVG rendering, prompt `mock svg` without enabling image generation.
+- **Configuration**:
+  - Open the `.env` file located at the project's root.
+  - Assign the key `VITE_PROVIDER=custom`.
+  - Assign the key `VITE_API_BASE=http://localhost:5174` to redirect requests to the mocked API.
+  - Assign any non-empty value to `VITE_API_KEY`.
+  - Execute `docker compose up -d mocked_api` to start the mocked API service.
+  - To test image generation, set the chat's Image Generation Model to `mock-image` and prompt "show me an image of ...".
+  - To test safe inline SVG rendering, prompt `mock svg` without enabling image generation.
 
-* **Customizing Responses**:
-  * To introduce a delay in the API response, use `d` followed by the desired number of seconds (e.g., `d2` for a 2-second delay).
-  * To specify the length of the response, use `l` followed by the desired number of sentences (e.g., `l10` for a response of 10 sentences).
-  * For instance, sending `d2 l10` configures the mocked API to delay the response by 2 seconds and to include 10 sentences.
+- **Customizing Responses**:
+  - To introduce a delay in the API response, use `d` followed by the desired number of seconds (e.g., `d2` for a 2-second delay).
+  - To specify the length of the response, use `l` followed by the desired number of sentences (e.g., `l10` for a response of 10 sentences).
+  - For instance, sending `d2 l10` configures the mocked API to delay the response by 2 seconds and to include 10 sentences.
 
 ## Desktop app
 
 To use ChatGPT-web as a desktop application:
 
-* **Installation**: First, ensure [Rust is installed](https://www.rust-lang.org/tools/install) on your computer.
-  
-* **Development Version**:
-  * Run `npm run tauri dev` to start the desktop app in development mode.
-  
-* **Production Version**:
-  * Use `npm run tauri build` to compile the production version of the app.
-  
-* **Location of the Built Application**:
-  * The built application will be available in the `src-tauri/target` folder.
+- **Installation**: First, ensure [Rust is installed](https://www.rust-lang.org/tools/install) on your computer.
+
+- **Development Version**:
+  - Run `npm run tauri dev` to start the desktop app in development mode.
+
+- **Production Version**:
+  - Use `npm run tauri build` to compile the production version of the app.
+
+- **Location of the Built Application**:
+  - The built application will be available in the `src-tauri/target` folder.
 
 ## Contributors
 

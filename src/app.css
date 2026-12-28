@@ -1,5 +1,3 @@
-@use "bulma/sass";
-
 html {
   /* Scrollbar */
   /* TODO: Update these to use bulma's scss variables, not css vars. */
@@ -12,12 +10,12 @@ html {
   --BgColorSidebarLight: hsla(0, 0%, 93%, 0.354);
   --chatToolDrawerSize: 40px;
   --chatToolDrawerColor: var(--BgColorSidebarLight);
-  
+
   /* Sizes */
   --sidebarTop: 0px;
   --sidebarWidth: max(300px, 20%);
   --mainContentWidth: calc(100% - var(--sidebarWidth));
-  
+
   --sectionPaddingTop: 0px;
 
   --chatContentPaddingTop: 20px;
@@ -25,7 +23,7 @@ html {
   --chatContentPaddingBottom: 110px;
   --chatContentPaddingLeft: 40px;
   --runningTotalLineHeight: 28px;
-  
+
   --chatInputPaddingTop: 0px;
   --chatInputPaddingRight: 60px;
   --chatInputPaddingBottom: 10px;
@@ -50,15 +48,14 @@ html {
 @media only screen and (max-width: 900px) {
   html {
     --sidebarWidth: max(250px, 20%);
- 
+
     --chatContentPaddingTop: 50px;
     --chatContentPaddingRight: 20px;
     --chatContentPaddingLeft: 20px;
-    
+
     --chatInputPaddingRight: 30px;
     --chatInputPaddingLeft: 30px;
   }
-  
 }
 
 @media screen and (min-width: 1024px) {
@@ -100,7 +97,6 @@ html {
   }
 }
 
-
 @keyframes rotating {
   from {
     transform: rotate(0deg);
@@ -125,7 +121,7 @@ select option.is-default {
 .is-disabled {
   pointer-events: none;
   cursor: default;
-  opacity: .50;
+  opacity: 0.5;
 }
 
 .rotate {
@@ -162,7 +158,7 @@ select option.is-default {
 }
 
 /* Swap the border on user messages to the other side */
-.user-message>.message-body {
+.user-message > .message-body {
   border-width: 0 4px 0 0 !important;
 }
 
@@ -195,19 +191,21 @@ select option.is-default {
   }
 
   100% {
-    background-color: initial
-      /* Default color */
+    background-color: initial;
+    /* Default color */
   }
 }
 
 /* For the message notes on light mode */
-.message-note, .running-totals {
+.message-note,
+.running-totals {
   opacity: 0.7;
 }
 
 @media (prefers-color-scheme: dark) {
   /* For the message notes on dark mode */
-  .message-note, .running-totals {
+  .message-note,
+  .running-totals {
     opacity: 0.5;
   }
   .modal-card-body {
@@ -216,7 +214,7 @@ select option.is-default {
 }
 
 /* Support for copy code button */
-.code-block>button {
+.code-block > button {
   position: absolute;
   top: 0.5rem;
   right: 0.5rem;
@@ -236,16 +234,19 @@ select option.is-default {
 
 .menu-list {
   li:hover {
-    .chat-menu-actions .delete-button, .chat-menu-actions .edit-button {
+    .chat-menu-actions .delete-button,
+    .chat-menu-actions .edit-button {
       display: block !important;
       background-color: initial;
     }
   }
-  .chat-menu-actions .delete-button, .chat-menu-actions .edit-button {
-    opacity: .8;
+  .chat-menu-actions .delete-button,
+  .chat-menu-actions .edit-button {
+    opacity: 0.8;
   }
-  
-  .chat-menu-actions .delete-button:hover, .chat-menu-actions .edit-button:hover {
+
+  .chat-menu-actions .delete-button:hover,
+  .chat-menu-actions .edit-button:hover {
     opacity: 1;
   }
 }
@@ -266,66 +267,9 @@ select option.is-default {
 .dropdown.is-fullwidth {
   display: flex;
 
-.dropdown-trigger, .dropdown-menu {
+  .dropdown-trigger,
+  .dropdown-menu {
     width: 100%;
-  }
-}
-
-[data-svelte-typeahead] {
-  display: flex;
-  width: 100%;
-  background-color: transparent !important;
-  
-  &[aria-expanded="true"] {
-    z-index: 3;
-
-    ul.svelte-typeahead-list {
-      @extend .dropdown-content;
-      max-height: 60vh;
-      overflow: auto;
-
-      @media only screen and (max-width: 768px) {
-        max-height: 48vh;
-      }
-  
-      > li {
-        padding: 0;
-        border-bottom: 0 none;
-
-        @media (prefers-color-scheme: dark) {
-          &:hover,
-          &.selected {
-            background-color: #2a2a2a;
-          }
-        }
-
-        > .dropdown-item {
-          width: 100%;
-          white-space: normal;
-          background-color: transparent;
-        }
-      }
-
-      mark {
-        color: inherit;
-        background-color: rgba(114, 137, 255, .3);
-      }
-    }
-  }
-
-  [data-svelte-search] {
-    flex: 1;
-  
-    input {
-      @extend .button;
-      @extend .default-text;
-      width: 100%;
-      text-align: center;
-  
-      &::placeholder {
-        @extend .default-text;
-      }
-    }
   }
 }
 
@@ -343,7 +287,7 @@ select option.is-default {
 }
 
 .dropdown-item .menu-icon {
-  padding-right: .5em;
+  padding-right: 0.5em;
 }
 .dropdown-menu .dropdown-content {
   max-height: calc(100vh - 60px);
@@ -374,20 +318,20 @@ select option.is-default {
 }
 .chat-menu-item .chat-item-name {
   display: block;
-  white-space:nowrap;
+  white-space: nowrap;
   overflow: hidden;
   padding-right: 4.5rem;
-  -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 75%, rgba(0,0,0,0));
-  mask-image: linear-gradient(to right, rgba(0,0,0,1) 75%, rgba(0,0,0,0));
+  -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 75%, rgba(0, 0, 0, 0));
+  mask-image: linear-gradient(to right, rgba(0, 0, 0, 1) 75%, rgba(0, 0, 0, 0));
 }
 .chat-menu-actions {
   position: absolute;
   top: 50%;
-  right: .4em;
+  right: 0.4em;
   transform: translateY(-50%);
   display: flex;
   align-items: center;
-  gap: .25rem;
+  gap: 0.25rem;
 }
 .chat-menu-item-wrap .delete-button,
 .chat-menu-item-wrap .edit-button {
@@ -397,8 +341,8 @@ select option.is-default {
 }
 
 .chat-name-editor {
-  margin: .5em;
-  padding:.1em;
+  margin: 0.5em;
+  padding: 0.1em;
 }
 
 /* Overrides for main layout  */
@@ -416,31 +360,29 @@ select option.is-default {
 }
 
 aside.menu.main-menu {
-  z-index:50;
+  z-index: 50;
   position: fixed;
   width: var(--sidebarWidth);
   padding-right: 20px;
   top: var(--sidebarTop);
-  bottom:0px;
+  bottom: 0px;
 }
 
 aside.menu.main-menu .menu-expanse {
   display: flex;
   flex-flow: column;
   height: 100%;
-  background-color: var(--BgColorSidebarLight); 
+  background-color: var(--BgColorSidebarLight);
   box-shadow: 5px 0px 0px var(--BgColorSidebarLight);
 }
 
-.menu-expanse
-.menu-label, .menu-expanse
-.menu-list,
+.menu-expanse .menu-label,
+.menu-expanse .menu-list,
 .menu-expanse .bottom-buttons {
   flex: 0 1 auto;
 }
 
-.menu-expanse
-.menu-expansion-list {
+.menu-expanse .menu-expansion-list {
   flex: 1 1 auto;
   overflow-y: auto;
 }
@@ -449,14 +391,21 @@ aside.menu.main-menu .menu-expanse {
   color: hsl(0, 0%, 21%) !important;
 }
 
-.lower-mask, .lower-mask2 {
+.lower-mask,
+.lower-mask2 {
   z-index: 1;
   display: block;
   position: fixed;
   bottom: 0px;
-  height: calc(var(--chatContentPaddingBottom) + var(--runningTotalLineHeight) * var(--running-totals));
+  height: calc(
+    var(--chatContentPaddingBottom) + var(--runningTotalLineHeight) * var(--running-totals)
+  );
   width: 100%;
-  background-image: linear-gradient(180deg,hsla(0,0%,100%,0) 13.94%, var(--BgColorLight) 54.73%);
+  background-image: linear-gradient(
+    180deg,
+    hsla(0, 0%, 100%, 0) 13.94%,
+    var(--BgColorLight) 54.73%
+  );
 }
 
 .lower-mask2 {
@@ -467,20 +416,23 @@ aside.menu.main-menu .menu-expanse {
   display: block;
 }
 
-
 @media (prefers-color-scheme: dark) {
   .default-text {
     color: rgb(181, 181, 181) !important;
   }
-  .lower-mask, .lower-mask2 {
-    background-image: linear-gradient(180deg,hsla(0,0%,100%,0) 13.94%, var(--BgColorDark) 54.73%);
+  .lower-mask,
+  .lower-mask2 {
+    background-image: linear-gradient(
+      180deg,
+      hsla(0, 0%, 100%, 0) 13.94%,
+      var(--BgColorDark) 54.73%
+    );
   }
   aside.menu.main-menu .menu-expanse {
-    background-color: var(--BgColorSidebarDark); 
+    background-color: var(--BgColorSidebarDark);
     box-shadow: 5px 0px 0px var(--BgColorSidebarDark);
   }
 }
-
 
 *::-webkit-scrollbar {
   width: 11px;
@@ -489,7 +441,7 @@ aside.menu.main-menu .menu-expanse {
   background: var(--scrollbarBG);
 }
 *::-webkit-scrollbar-thumb {
-  background-color: var(--thumbBG) ;
+  background-color: var(--thumbBG);
   border-radius: 6px;
   border: 3px solid var(--scrollbarBG);
 }
@@ -499,11 +451,9 @@ aside.menu.main-menu .menu-expanse {
 }
 
 .chat-content {
-  padding: 
-    var(--chatContentPaddingTop) 
-    var(--chatContentPaddingRight)
+  padding: var(--chatContentPaddingTop) var(--chatContentPaddingRight)
     calc(var(--chatContentPaddingBottom) + var(--runningTotalLineHeight) * var(--running-totals))
-    var(--chatContentPaddingLeft) ;
+    var(--chatContentPaddingLeft);
 }
 
 .section:has(+ .pin-footer) {
@@ -511,29 +461,29 @@ aside.menu.main-menu .menu-expanse {
 }
 
 .pin-footer {
-  z-index:2;
+  z-index: 2;
   position: fixed;
   bottom: 0px;
   width: var(--mainContentWidth);
 }
 
 .prompt-input-container {
-  z-index:2;
+  z-index: 2;
   position: fixed;
   bottom: 0px;
   width: var(--mainContentWidth);
-  
-  padding: 
-    var(--chatInputPaddingTop) 
-    var(--chatInputPaddingRight)
-    var(--chatInputPaddingBottom)
+
+  padding: var(--chatInputPaddingTop) var(--chatInputPaddingRight) var(--chatInputPaddingBottom)
     var(--chatInputPaddingLeft);
 
   .control.send .button {
     width: 60px;
   }
   textarea {
-    max-height: calc(100vh - (var(--chatContentPaddingBottom) + var(--runningTotalLineHeight) * var(--running-totals))) !important;
+    max-height: calc(
+      100vh -
+        (var(--chatContentPaddingBottom) + var(--runningTotalLineHeight) * var(--running-totals))
+    ) !important;
     min-height: 38px !important;
   }
 }
@@ -558,8 +508,8 @@ aside.menu.main-menu .menu-expanse {
 }
 
 .content.running-total-container {
-  min-height:1em;
-  margin-bottom: .5em;
+  min-height: 1em;
+  margin-bottom: 0.5em;
 }
 
 .content.credit-footer {
@@ -582,8 +532,8 @@ aside.menu.main-menu .menu-expanse {
 
 @media only screen and (max-width: 900px) {
   .main-menu .dropdown.is-right .dropdown-menu {
-    right:auto;
-    left:0;
+    right: auto;
+    left: 0;
   }
 }
 
@@ -591,7 +541,7 @@ aside.menu.main-menu .menu-expanse {
   z-index: 1;
 }
 .message-note {
-  padding-top: .6em;
+  padding-top: 0.6em;
   margin-bottom: -0.6em;
 }
 .message-edit {
@@ -621,12 +571,12 @@ aside.menu.main-menu .menu-expanse {
 .button-pack .button {
   display: block;
   margin: 4px;
-  opacity: .6;
+  opacity: 0.6;
 }
 .button-pack .button:hover {
   opacity: 1;
 }
-.assistant-message .button-pack {    
+.assistant-message .button-pack {
   right: auto;
   left: -20px;
 }
@@ -634,10 +584,12 @@ aside.menu.main-menu .menu-expanse {
   position: relative;
   transition: 0.3s;
 }
-.chat-message.summarized .message-body, .chat-message.suppress .message-body {
+.chat-message.summarized .message-body,
+.chat-message.suppress .message-body {
   opacity: 0.4;
 }
-.tool-drawer, .tool-drawer-mask {
+.tool-drawer,
+.tool-drawer-mask {
   z-index: 1;
   position: absolute;
   visibility: hidden;
@@ -658,15 +610,18 @@ aside.menu.main-menu .menu-expanse {
 .user-message .tool-drawer-mask {
   border-radius: 4px 0px 0px 4px;
 }
-.message:last-of-type .tool-drawer, .tool-drawer-mask {
+.message:last-of-type .tool-drawer,
+.tool-drawer-mask {
   top: auto;
   bottom: 0px;
 }
-.assistant-message .tool-drawer, .assistant-message .tool-drawer-mask {
-  left:100%;
+.assistant-message .tool-drawer,
+.assistant-message .tool-drawer-mask {
+  left: 100%;
 }
-.user-message .tool-drawer, .user-message .tool-drawer-mask {
-  right:100%;
+.user-message .tool-drawer,
+.user-message .tool-drawer-mask {
+  right: 100%;
 }
 .assistant-message:hover .tool-drawer,
 .assistant-message.editing .tool-drawer {
@@ -695,15 +650,18 @@ aside.menu.main-menu .menu-expanse {
   visibility: visible;
   overflow: unset;
 }
-.assistant-message:hover, .assistant-message.editing {
+.assistant-message:hover,
+.assistant-message.editing {
   border-top-right-radius: 0px !important;
   border-bottom-right-radius: 0px !important;
 }
-.user-message:hover, .user-message.editing {
+.user-message:hover,
+.user-message.editing {
   border-top-left-radius: 0px !important;
   border-bottom-left-radius: 0px !important;
 }
-.message.streaming .tool-drawer, .message.streaming .tool-drawer-mask {
+.message.streaming .tool-drawer,
+.message.streaming .tool-drawer-mask {
   display: none;
 }
 @keyframes cursor-blink {
@@ -720,7 +678,11 @@ aside.menu.main-menu .menu-expanse {
 }
 
 .message:last-of-type.incomplete .message-display > p:last-child::after,
-.message:last-of-type.incomplete .message-display > .code-block:last-child > pre code:last-of-type::after {
+.message:last-of-type.incomplete
+  .message-display
+  > .code-block:last-child
+  > pre
+  code:last-of-type::after {
   position: relative;
   content: '...';
   margin-left: 4px;
@@ -736,10 +698,8 @@ aside.menu.main-menu .menu-expanse {
   display: block;
 }
 
-
-
 .modal {
-  z-index:100;
+  z-index: 100;
 }
 
 .modal-card footer {
@@ -749,12 +709,14 @@ aside.menu.main-menu .menu-expanse {
   width: 100%;
 }
 
-.modal-card header, .modal-card footer, .modal-card .notification {
-  padding: .8em;
+.modal-card header,
+.modal-card footer,
+.modal-card .notification {
+  padding: 0.8em;
 }
 .modal-card .notification {
-  margin-left: -.5em;
-  margin-right: -.5em;
+  margin-left: -0.5em;
+  margin-right: -0.5em;
 }
 
 .message-footer {
@@ -762,7 +724,8 @@ aside.menu.main-menu .menu-expanse {
 }
 
 .modal .message-body {
-  overflow-y: auto;max-height: calc(100vh - 150px);
+  overflow-y: auto;
+  max-height: calc(100vh - 150px);
 }
 
 .modal .modal-content.nomax {

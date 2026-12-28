@@ -5,13 +5,12 @@
   import Navbar from './lib/Navbar.svelte'
   import Sidebar from './lib/Sidebar.svelte'
   import Home from './lib/Home.svelte'
-  import Chat from './lib/Chat.svelte'
   import NewChat from './lib/NewChat.svelte'
-  import { chatsStorage } from './lib/Storage.svelte'
-  import { Modals, closeModal } from 'svelte-modals/legacy'
-  import { dispatchModalEsc, checkModalEsc } from './lib/Util.svelte'
-  import { set as setOpenAI } from './lib/providers/openai/util.svelte'
-  import { hasActiveModels } from './lib/Models.svelte'
+  import { chatsStorage } from './lib/Storage'
+  import { modalStack } from './lib/Modals'
+  import { dispatchModalEsc, checkModalEsc } from './lib/Util'
+  import { set as setOpenAI } from './lib/providers/openai/util'
+  import { hasActiveModels } from './lib/Models'
   import { routeLocation } from './lib/RouteState'
 
   // Check if the API key is passed in as a "key" query parameter - if so, save it
@@ -33,9 +32,12 @@
     }),
 
     '/chat/:chatId': wrap({
-      component: Chat,
+      asyncComponent: () => import('./lib/Chat.svelte'),
       conditions: (detail) => {
-        return $chatsStorage.find((chat) => chat.id === parseInt(detail?.params?.chatId as string)) !== undefined
+        return (
+          $chatsStorage.find((chat) => chat.id === parseInt(detail?.params?.chatId as string)) !==
+          undefined
+        )
       }
     }),
 
@@ -44,11 +46,12 @@
 
   let didInitializeRoute = false
 
-  $: if ($routeLocation) {
-    if (didInitializeRoute) dispatchModalEsc()
-    else didInitializeRoute = true
-  }
-
+  $effect(() => {
+    if ($routeLocation) {
+      if (didInitializeRoute) dispatchModalEsc()
+      else didInitializeRoute = true
+    }
+  })
 </script>
 
 <Navbar />
@@ -56,30 +59,13 @@
   <Sidebar />
 </div>
 <div class="main-content-column" id="content">
-  <Router {routes} onConditionsFailed={() => replace('/')}/>
+  <Router {routes} onConditionsFailed={() => replace('/')} />
 </div>
 
-<Modals>
-  <button
-    slot="backdrop"
-    type="button"
-    class="backdrop"
-    aria-label="Close modal"
-    on:click={closeModal}
-  ></button>
-</Modals>
+{#each $modalStack as modal, index (modal)}
+  {#if index === $modalStack.length - 1}
+    <modal.component {...modal.props} />
+  {/if}
+{/each}
 
-<svelte:window
-  on:keydown={(e) => checkModalEsc(e)}
-/>
-
-<style>
-  .backdrop {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    right: 0;
-    left: 0;
-    background: transparent
-  }
-</style>
+<svelte:window onkeydown={checkModalEsc} />

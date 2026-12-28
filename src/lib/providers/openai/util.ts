@@ -1,15 +1,14 @@
-<script context="module" lang="ts">
-    import { apiKeyStorage, getApiBase, getProviderId } from '../../Storage.svelte'
-    import { get } from 'svelte/store'
-    import type { ModelDetail } from '../../Types.svelte'
-    import { getEndpointModels } from '../../ApiUtil.svelte'
-    import { getProviderHeaders, joinApiUrl, normalizeApiBase, type ProviderId } from './providers'
+import { apiKeyStorage, getApiBase, getProviderId } from '../../Storage'
+import { get } from 'svelte/store'
+import type { ModelDetail } from '../../Types'
+import { getEndpointModels } from '../../ApiUtil'
+import { getProviderHeaders, joinApiUrl, normalizeApiBase, type ProviderId } from './providers'
 
 type ResponseModels = {
-  object?: string;
+  object?: string
   data: {
-    id: string;
-  }[];
+    id: string
+  }[]
 }
 
 let availableModels: Record<string, boolean> | undefined
@@ -32,12 +31,18 @@ type ProviderConnection = {
   apiKey: string
 }
 
-const fetchModels = async ({ provider, apiBase, apiKey }: ProviderConnection): Promise<ResponseModels> => {
+const fetchModels = async ({
+  provider,
+  apiBase,
+  apiKey
+}: ProviderConnection): Promise<ResponseModels> => {
   const response = await fetch(joinApiUrl(normalizeApiBase(apiBase), getEndpointModels(provider)), {
     method: 'GET',
     headers: getProviderHeaders(provider, apiKey)
   })
-  const result = await response.json().catch(() => ({})) as ResponseModels & { error?: { message?: string } }
+  const result = (await response.json().catch(() => ({}))) as ResponseModels & {
+    error?: { message?: string }
+  }
   if (!response.ok) {
     const detail = result.error?.message || response.statusText || 'Unknown error'
     throw new Error(`${response.status} ${detail}`)
@@ -58,22 +63,27 @@ export const getSupportedModels = async (): Promise<Record<string, boolean>> => 
   const openAiKey = get(apiKeyStorage)
   if (!openAiKey) return {}
   try {
-        const result = await fetchModels({
-          provider: getProviderId(),
-          apiBase: getApiBase(),
-          apiKey: openAiKey
-        })
-        availableModels = result.data.reduce((a, v) => {
-          a[v.id] = true
-          return a
-        }, {} as Record<string, boolean>)
-        return availableModels
+    const result = await fetchModels({
+      provider: getProviderId(),
+      apiBase: getApiBase(),
+      apiKey: openAiKey
+    })
+    availableModels = result.data.reduce(
+      (a, v) => {
+        a[v.id] = true
+        return a
+      },
+      {} as Record<string, boolean>
+    )
+    return availableModels
   } catch (e) {
-        console.error(e)
-        availableModels = {}
-        clearTimeout(_resetSupportedModelsTimer)
-        _resetSupportedModelsTimer = setTimeout(() => { availableModels = undefined }, 1000)
-        return availableModels
+    console.error(e)
+    availableModels = {}
+    clearTimeout(_resetSupportedModelsTimer)
+    _resetSupportedModelsTimer = setTimeout(() => {
+      availableModels = undefined
+    }, 1000)
+    return availableModels
   }
 }
 
@@ -81,5 +91,3 @@ export const checkModel = async (modelDetail: ModelDetail) => {
   const supportedModels = await getSupportedModels()
   modelDetail.enabled = !!supportedModels[modelDetail.modelQuery || '']
 }
-
-</script>

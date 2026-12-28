@@ -1,57 +1,33 @@
 <script lang="ts">
-  import { createEventDispatcher } from 'svelte'
-  import { cleanSettingValue, setChatSettingValue } from './Storage.svelte'
-  import type { Chat, ChatSetting, ChatSettings, ControlAction, FieldControl, SettingPrompt } from './Types.svelte'
-  import { autoGrowInputOnEvent, errorNotice, valueOf } from './Util.svelte'
+  import { cleanSettingValue, setChatSettingValue } from './Storage'
+  import type { Chat, ChatSetting, ChatSettings, FieldControl, SettingPrompt } from './Types'
+  import { autoGrowInputOnEvent, errorNotice, valueOf } from './Util'
   import Fa from 'svelte-fa'
-  import { openModal } from 'svelte-modals/legacy'
+  import { openModal } from './Modals'
   import PromptConfirm from './PromptConfirm.svelte'
-  import { afterUpdate, onMount } from 'svelte'
 
-  export let setting:ChatSetting
-  export let chatSettings:ChatSettings
-  export let chat:Chat
-  export let chatDefaults:Record<string, any>
-  export let rkey:number = 0
-
-
-  let fieldControls:ControlAction[]
-
-  const chatId = chat.id
-  let show = false
-
-  let header = valueOf(chatId, setting.header)
-  let headerClass = valueOf(chatId, setting.headerClass)
-  let placeholder = valueOf(chatId, setting.placeholder)
-  
-  const buildFieldControls = () => {
-    fieldControls = (setting.fieldControls || [] as FieldControl[]).map(fc => {
-      return fc.getAction(chatId, setting, chatSettings[setting.key])
-    })
+  interface Props {
+    setting: ChatSetting
+    chatSettings: ChatSettings
+    chat: Chat
+    chatDefaults: Record<string, any>
+    refreshSettings: () => void
+    onchange: (setting: ChatSetting) => void
   }
 
-  buildFieldControls()
+  let { setting, chatSettings, chat, chatDefaults, refreshSettings, onchange }: Props = $props()
+  const chatId = $derived(chat.id)
+  const show = $derived(typeof setting.hide !== 'function' || !setting.hide(chatId, setting))
+  const header = $derived(valueOf(chatId, setting.header))
+  const headerClass = $derived(valueOf(chatId, setting.headerClass))
+  const placeholder = $derived(valueOf(chatId, setting.placeholder))
+  const fieldControls = $derived(
+    (setting.fieldControls || ([] as FieldControl[])).map((fc) =>
+      fc.getAction(chatId, setting, chatSettings[setting.key])
+    )
+  )
 
-  onMount(() => {
-    show = (typeof setting.hide !== 'function') || !setting.hide(chatId, setting)
-    buildFieldControls()
-  })
-
-  afterUpdate(() => {
-    show = (typeof setting.hide !== 'function') || !setting.hide(chatId, setting)
-    header = valueOf(chatId, setting.header)
-    headerClass = valueOf(chatId, setting.headerClass)
-    placeholder = valueOf(chatId, setting.placeholder)
-    buildFieldControls()
-  })
-
-  const dispatch = createEventDispatcher()
-
-  const refreshSettings = () => {
-    dispatch('refresh')
-  }
-
-  const settingChecks:Record<string, SettingPrompt[]> = {
+  const settingChecks: Record<string, SettingPrompt[]> = {
     profile: [
       {
         title: 'Unsaved Profile Changes',
@@ -64,19 +40,20 @@
     ]
   }
 
-  const resetSettingCheck = (key:keyof ChatSettings) => {
+  const resetSettingCheck = (key: keyof ChatSettings) => {
     const checks = settingChecks[key]
-    checks && checks.forEach((c) => { c.passed = false })
+    checks?.forEach((c) => {
+      c.passed = false
+    })
   }
 
   const queueSettingValueChange = (event: Event, setting: ChatSetting) => {
     if (event.target === null) return
     const val = chatSettings[setting.key]
-    const el = (event.target as HTMLInputElement)
+    const el = event.target as HTMLInputElement
     const doSet = () => {
       try {
-        (typeof setting.beforeChange === 'function') && setting.beforeChange(chatId, setting, el.checked || el.value) &&
-          refreshSettings()
+        if (setting.beforeChange?.(chatId, setting, el.checked || el.value)) refreshSettings()
       } catch (e) {
         errorNotice('Unable to change:', e)
       }
@@ -91,14 +68,17 @@
       const newVal = cleanSettingValue(setting.type, el.checked || el.value)
       if (val === newVal) return
       try {
-        if ((typeof setting.afterChange === 'function') && setting.afterChange(chatId, setting, chatSettings[setting.key])) {
+        if (
+          typeof setting.afterChange === 'function' &&
+          setting.afterChange(chatId, setting, chatSettings[setting.key])
+        ) {
           refreshSettings()
         }
       } catch (e) {
         setChatSettingValue(chatId, setting, val)
         errorNotice('Unable to change:', e)
       }
-      dispatch('change', setting)
+      onchange(setting)
     }
     const checks = settingChecks[setting.key] || []
     const newVal = cleanSettingValue(setting.type, el.checked || el.value)
@@ -124,7 +104,7 @@
               resetSettingCheck(setting.key)
               setChatSettingValue(chatId, setting, val)
               // refresh setting modal, if open
-              c.onNo && c.onNo(setting, newVal, val)
+              c.onNo?.(setting, newVal, val)
               refreshSettings()
             } else {
               queueSettingValueChange(event, setting)
@@ -136,103 +116,126 @@
       }
     }
     // passed all?
-    if (checks.find(c => !c.passed)) return
+    if (checks.find((c) => !c.passed)) return
     resetSettingCheck(setting.key)
     doSet()
   }
-
 </script>
 
 {#if show}
   {#if header}
-  <p class="notification {headerClass}">
-    {@html header}
-  </p>
+    <p class="notification {headerClass}">
+      {@html header}
+    </p>
   {/if}
   <div class="field is-horizontal">
     {#if setting.type === 'boolean'}
-    <div class="field is-normal">
-      <label class="label" for="settings-{setting.key}" title="{setting.title}">
-        <input 
-        type="checkbox"
-        title="{setting.title}"
-        class="checkbox" 
-        id="settings-{setting.key}"
-        checked={!!chatSettings[setting.key]} 
-        on:click={e => queueSettingValueChange(e, setting)}
-      >
-        {setting.name}
-      </label>
-    </div>
+      <div class="field is-normal">
+        <label class="label" for="settings-{setting.key}" title={setting.title}>
+          <input
+            type="checkbox"
+            title={setting.title}
+            class="checkbox"
+            id="settings-{setting.key}"
+            checked={!!chatSettings[setting.key]}
+            onclick={(e) => queueSettingValueChange(e, setting)}
+          />
+          {setting.name}
+        </label>
+      </div>
     {:else if setting.type === 'textarea'}
-    <div class="field is-normal" style="width:100%">
-      <label class="label" for="settings-{setting.key}" title="{setting.title}">{setting.name}</label>
-      <textarea
-        class="input is-info is-focused chat-input auto-size"
-        placeholder={placeholder || ''}
-        rows="1"
-        on:input={e => autoGrowInputOnEvent(e)}
-        on:change={e => { queueSettingValueChange(e, setting); autoGrowInputOnEvent(e) }}
-      >{chatSettings[setting.key]}</textarea>
-    </div>
+      <div class="field is-normal" style="width:100%">
+        <label class="label" for="settings-{setting.key}" title={setting.title}>
+          {setting.name}
+        </label>
+        <textarea
+          class="input is-info is-focused chat-input auto-size"
+          placeholder={placeholder || ''}
+          rows="1"
+          oninput={(e) => autoGrowInputOnEvent(e)}
+          onchange={(e) => {
+            queueSettingValueChange(e, setting)
+            autoGrowInputOnEvent(e)
+          }}
+          >{chatSettings[setting.key]}</textarea>
+      </div>
     {:else}
-    <div class="field-label is-normal">
-      <label class="label" for="settings-{setting.key}" title="{setting.title}">{setting.name}</label>
-    </div>
+      <div class="field-label is-normal">
+        <label class="label" for="settings-{setting.key}" title={setting.title}>
+          {setting.name}
+        </label>
+      </div>
     {/if}
     <div class="field-body">
-      <div class="field" class:has-addons={fieldControls.length}>
+      <div class={['field', { 'has-addons': fieldControls.length }]}>
         {#if setting.type === 'number'}
           <input
             class="input"
             inputmode="decimal"
             type={setting.type}
-            title="{setting.title}"
+            title={setting.title}
             id="settings-{setting.key}"
             value={chatSettings[setting.key]}
             min={setting.min}
             max={setting.max}
             step={setting.step}
             placeholder={String(placeholder || chatDefaults[setting.key])}
-            on:change={e => queueSettingValueChange(e, setting)}
+            onchange={(e) => queueSettingValueChange(e, setting)}
           />
         {:else if setting.type === 'select' || setting.type === 'select-number'}
-          <div class="select" class:control={fieldControls.length}>
-          {#key rkey}
-          <select id="settings-{setting.key}" title="{setting.title}" on:change={e => queueSettingValueChange(e, setting) } >
-            {#each setting.options as option}
-              <option class:is-default={option.value === chatDefaults[setting.key]} value={option.value} selected={option.value === chatSettings[setting.key]} disabled={option.disabled}>{option.text}</option>
-            {/each}
-          </select>
-          {/key}
+          <div class={['select', { control: fieldControls.length }]}>
+            <select
+              id="settings-{setting.key}"
+              title={setting.title}
+              onchange={(e) => queueSettingValueChange(e, setting)}
+            >
+              {#each setting.options as option}
+                <option
+                  class={{ 'is-default': option.value === chatDefaults[setting.key] }}
+                  value={option.value}
+                  selected={option.value === chatSettings[setting.key]}
+                  disabled={option.disabled}
+                >
+                  {option.text}
+                </option>
+              {/each}
+            </select>
           </div>
           {#each fieldControls as cont}
-          <div class="control">
-            <button title={cont.text} on:click={() => { cont.action && cont.action(chatId, setting, chatSettings[setting.key]); refreshSettings() }} class="button {cont.class || ''}">
-              {#if cont.text}
-              <span class="text">
-                <Fa icon={cont.icon} />
-              </span> 
-              {/if}
-              {#if cont.icon}
-              <span class="icon">
-                <Fa icon={cont.icon} />
-              </span> 
-              {/if}
-            </button>
-          </div>
+            <div class="control">
+              <button
+                title={cont.text}
+                onclick={() => {
+                  cont.action?.(chatId, setting, chatSettings[setting.key])
+                  refreshSettings()
+                }}
+                class="button {cont.class || ''}"
+              >
+                {#if cont.text}
+                  <span class="text">
+                    <Fa icon={cont.icon} />
+                  </span>
+                {/if}
+                {#if cont.icon}
+                  <span class="icon">
+                    <Fa icon={cont.icon} />
+                  </span>
+                {/if}
+              </button>
+            </div>
           {/each}
-
         {:else if setting.type === 'text'}
           <div class="field">
-              <input 
+            <input
               type="text"
-              title="{setting.title}"
-              class="input" 
-              value={chatSettings[setting.key]} 
+              title={setting.title}
+              class="input"
+              value={chatSettings[setting.key]}
               placeholder={String(placeholder || chatDefaults[setting.key])}
-              on:change={e => { queueSettingValueChange(e, setting) }}
-            >
+              onchange={(e) => {
+                queueSettingValueChange(e, setting)
+              }}
+            />
           </div>
         {/if}
       </div>

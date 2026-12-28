@@ -11,14 +11,14 @@ services:
     volumes:
       - .:/app
     build:
-      context: "."
+      context: '.'
       dockerfile: Dockerfile
 
   mocked_api:
     container_name: mocked_api
     build:
-        context: "."
-        dockerfile: mocked_api/Dockerfile-mockapi
+      context: '.'
+      dockerfile: mocked_api/Dockerfile-mockapi
     restart: always
     ports:
       - 5174:5174

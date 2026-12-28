@@ -9,24 +9,24 @@
     setProviderConfig,
     started,
     checkStateChange
-  } from './Storage.svelte'
+  } from './Storage'
   import Footer from './Footer.svelte'
   import { replace } from 'svelte-spa-router'
-  import { afterUpdate, onMount } from 'svelte'
-  import { hasActiveModels } from './Models.svelte'
+  import { onMount } from 'svelte'
+  import { hasActiveModels } from './Models'
   import { getProvider, providers, type ProviderId } from './providers/openai/providers'
-  import { resetSupportedModels, testProviderConnection } from './providers/openai/util.svelte'
+  import { resetSupportedModels, testProviderConnection } from './providers/openai/util'
 
-  let providerId: ProviderId = getProviderId()
-  let apiKey = getApiKey()
-  let customApiBase = providerId === 'custom' ? getApiBase() : ''
-  let hasModels = hasActiveModels()
-  let apiError = ''
-  let apiSuccess = ''
-  let testing = false
+  let providerId: ProviderId = $state(getProviderId())
+  let apiKey = $state(getApiKey())
+  let customApiBase = $state(getProviderId() === 'custom' ? getApiBase() : '')
+  let hasModels = $derived(!!$apiKeyStorage)
+  let apiError = $state('')
+  let apiSuccess = $state('')
+  let testing = $state(false)
 
-  $: provider = getProvider(providerId)
-  $: apiBase = providerId === 'custom' ? customApiBase : provider.apiBase
+  let provider = $derived(getProvider(providerId))
+  let apiBase = $derived(providerId === 'custom' ? customApiBase : provider.apiBase)
 
   onMount(() => {
     if (!$started) {
@@ -38,11 +38,6 @@
       }
     }
     $lastChatId = 0
-  })
-
-  afterUpdate(() => {
-    hasModels = hasActiveModels()
-    $checkStateChange++
   })
 
   const selectProvider = (event: Event) => {
@@ -77,7 +72,7 @@
       })
       setProviderConfig(candidateProviderId, candidateBase, candidateKey)
       resetSupportedModels()
-      hasModels = hasActiveModels()
+      $checkStateChange++
       apiSuccess = `Connected to ${candidateProvider.name} (${modelCount} model${modelCount === 1 ? '' : 's'} available).`
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
@@ -92,20 +87,45 @@
   <article class="message">
     <div class="message-body">
       <p class="mb-4">
-        <strong><a href="https://github.com/Niek/chatgpt-web" target="_blank" rel="noreferrer">ChatGPT-web</a></strong>
-        is a simple one-page interface for OpenAI-compatible chat APIs. Choose a provider and enter its API key below.
-        Chats are stored in your browser's local storage, while prompts are sent directly to the selected provider.
+        <strong>
+          <a href="https://github.com/Niek/chatgpt-web" target="_blank" rel="noreferrer">
+            ChatGPT-web
+          </a>
+        </strong>
+        is a simple one-page interface for OpenAI-compatible chat APIs. Choose a provider and enter
+        its API key below. Chats are stored in your browser's local storage, while prompts are sent
+        directly to the selected provider.
       </p>
     </div>
   </article>
 
-  <article class="message" class:is-danger={!!apiError} class:is-warning={!hasModels && !apiError} class:is-info={hasModels && !apiError}>
+  <article
+    class={[
+      'message',
+      {
+        'is-danger': !!apiError,
+        'is-warning': !hasModels && !apiError,
+        'is-info': hasModels && !apiError
+      }
+    ]}
+  >
     <div class="message-body">
-      <form on:submit|preventDefault={saveProvider}>
+      <form
+        onsubmit={(event) => {
+          event.preventDefault()
+          saveProvider()
+        }}
+      >
         <div class="field">
           <label class="label" for="api-provider">Provider</label>
           <div class="control select is-fullwidth">
-            <select id="api-provider" aria-label="API provider" value={providerId} disabled={testing} on:change={selectProvider}>
+            <select
+              id="api-provider"
+              aria-label="API provider"
+              value={providerId}
+              disabled={testing}
+              onchange={selectProvider}
+            >
               {#each providers as option}
                 <option value={option.id}>{option.name}</option>
               {/each}
@@ -122,8 +142,7 @@
               type="password"
               autocomplete="off"
               disabled={testing}
-              class="input"
-              class:is-danger={!!apiError}
+              class={['input', { 'is-danger': !!apiError }]}
               bind:value={apiKey}
               placeholder="Enter your API key"
             />
@@ -139,8 +158,7 @@
                 aria-label="API base URL"
                 type="url"
                 disabled={testing}
-                class="input"
-                class:is-danger={!!apiError}
+                class={['input', { 'is-danger': !!apiError }]}
                 bind:value={customApiBase}
                 placeholder="https://example.com"
               />
@@ -150,7 +168,11 @@
 
         <div class="field">
           <div class="control">
-            <button class="button is-info" type="submit" class:is-loading={testing} disabled={testing}>
+            <button
+              class={['button is-info', { 'is-loading': testing }]}
+              type="submit"
+              disabled={testing}
+            >
               Test &amp; save
             </button>
           </div>
@@ -158,11 +180,19 @@
       </form>
 
       <p class="help">
-        Using <a href={provider.documentationUrl} target="_blank" rel="noreferrer">{provider.name}'s API</a> at
-        <code>{apiBase}</code>. The key is stored only in this browser.
+        Using
+        <a href={provider.documentationUrl} target="_blank" rel="noreferrer">
+          {provider.name}'s API
+        </a>
+        at <code>{apiBase}</code>. The key is stored only in this browser.
       </p>
       {#if provider.apiKeyUrl}
-        <p class="help">Need a key? <a href={provider.apiKeyUrl} target="_blank" rel="noreferrer">Create one with {provider.name}</a>.</p>
+        <p class="help">
+          Need a key?
+          <a href={provider.apiKeyUrl} target="_blank" rel="noreferrer">
+            Create one with {provider.name}
+          </a>.
+        </p>
       {/if}
       {#if provider.compatibilityNotice}
         <p class="help is-warning">{provider.compatibilityNotice}</p>

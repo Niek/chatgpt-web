@@ -12,15 +12,12 @@
     currentChatMessages,
     setCurrentChat,
     currentChatId
-  } from './Storage.svelte'
-  import {
-    type Message,
-    type Chat
-  } from './Types.svelte'
+  } from './Storage'
+  import { type Message } from './Types'
   import Prompts from './Prompts.svelte'
   import Messages from './Messages.svelte'
-  import { restartProfile } from './Profiles.svelte'
-  import { afterUpdate, onMount, onDestroy } from 'svelte'
+  import { restartProfile } from './Profiles'
+  import { onMount, onDestroy, untrack } from 'svelte'
   import Fa from 'svelte-fa'
   import {
     faArrowUpFromBracket,
@@ -33,41 +30,47 @@
     faCircleCheck
   } from '@fortawesome/free-solid-svg-icons/index'
   import { v4 as uuidv4 } from 'uuid'
-  import { getPrice } from './Stats.svelte'
-  import { autoGrowInputOnEvent, scrollToBottom, sizeTextElements } from './Util.svelte'
+  import { getPrice } from './Stats'
+  import { autoGrowInputOnEvent, scrollToBottom, sizeTextElements } from './Util'
   import ChatSettingsModal from './ChatSettingsModal.svelte'
   import Footer from './Footer.svelte'
-  import { openModal } from 'svelte-modals/legacy'
+  import { openModal } from './Modals'
   import PromptInput from './PromptInput.svelte'
   import { ChatRequest } from './ChatRequest.svelte'
-  import { getModelDetail } from './Models.svelte'
+  import { getModelDetail } from './Models'
 
-  export let params = { chatId: '' }
-  let chatId = 0
+  let { params = { chatId: '' } } = $props()
+  const chatId = $derived(parseInt(params.chatId))
 
-  let chatRequest = new ChatRequest()
-  let input: HTMLTextAreaElement
-  let recognition: any = null
-  let recognitionInitialized = false
-  let recording = false
+  let chatRequest = $state(new ChatRequest())
+  let input = $state<HTMLTextAreaElement>()!
+  interface Recognizer {
+    start(): void
+    stop(): void
+    onstart: () => void
+    onresult: (event: { results: SpeechRecognitionResultList }) => void
+  }
+  let recognition = $state<Recognizer>()
+  let recording = $state(false)
   let lastSubmitRecorded = false
-  let mounted = false
   let initializedChatId = 0
 
-  $: chatId = parseInt(params.chatId)
-  $: chat = $chatsStorage.find((chat) => chat.id === chatId) as Chat
-  $: chatSettings = chat?.settings
-  let showSettingsModal
+  // The persisted store updates chats in place, including the name and usage totals.
+  const chatIndex = $derived($chatsStorage.findIndex((chat) => chat.id === chatId))
+  const chat = () => $chatsStorage[chatIndex]
+  let settingsModal = $state<ReturnType<typeof ChatSettingsModal>>()!
 
-  let scDelay
-  const onStateChange = async (...args:any) => {
-    if (!chat) return
-    clearTimeout(scDelay)
-    setTimeout(async () => {
-      if (chat.startSession) {
-        await restartProfile(chatId)
-        if (chat.startSession) {
-          chat.startSession = false
+  $effect(() => {
+    // Listen to the stores here so queued actions run after the DOM is ready.
+    const pending = $showSetChatSettings || $submitExitingPromptsNow || $continueMessage
+    const session = chat()
+    if (!session || !(pending || ($checkStateChange && session.startSession))) return
+    const timer = setTimeout(async () => {
+      if (session.startSession) {
+        await restartProfile(session.id)
+        if (session !== chat()) return
+        if (session.startSession) {
+          session.startSession = false
           saveChatStore()
           // Auto start the session
           submitForm(false, true)
@@ -75,7 +78,7 @@
       }
       if ($showSetChatSettings) {
         $showSetChatSettings = false
-        showSettingsModal()
+        settingsModal.show()
       }
       if ($submitExitingPromptsNow) {
         $submitExitingPromptsNow = false
@@ -84,48 +87,38 @@
       if ($continueMessage) {
         const message = getMessage(chatId, $continueMessage)
         $continueMessage = ''
-        if (message && $currentChatMessages.indexOf(message) === ($currentChatMessages.length - 1)) {
+        if (message && $currentChatMessages.indexOf(message) === $currentChatMessages.length - 1) {
           submitForm(lastSubmitRecorded, true, message)
         }
       }
     })
-  }
-  
-  $: onStateChange($checkStateChange, $showSetChatSettings, $submitExitingPromptsNow, $continueMessage)
+    return () => clearTimeout(timer)
+  })
 
-  const afterChatLoad = (...args:any) => {
-    scrollToBottom()
-  }
-
-  $: afterChatLoad($currentChatId)
+  $effect(() => {
+    if ($currentChatId) scrollToBottom()
+  })
 
   setCurrentChat(0)
 
   const initializeRecognition = () => {
-    if (recognitionInitialized) return
-    recognitionInitialized = true
-
-    if ('SpeechRecognition' in window) {
-      // @ts-ignore
-      recognition = new window.SpeechRecognition()
-    } else if ('webkitSpeechRecognition' in window) {
-      // @ts-ignore
-      recognition = new window.webkitSpeechRecognition()
-    } else {
-      console.log('Speech recognition not supported')
-      return
+    const browser = window as Window & {
+      SpeechRecognition?: new () => Recognizer
+      webkitSpeechRecognition?: new () => Recognizer
     }
-
-    recognition.interimResults = false
-    recognition.onstart = () => {
+    const Recognition = browser.SpeechRecognition ?? browser.webkitSpeechRecognition
+    if (!Recognition) return
+    const recognizer = new Recognition()
+    recognition = recognizer
+    recognizer.onstart = () => {
       recording = true
     }
-    recognition.onresult = (event) => {
+    recognizer.onresult = (event) => {
       // Stop speech recognition, submit the form and remove the pulse
       const last = event.results.length - 1
       const text = event.results[last][0].transcript
       input.value = text
-      recognition.stop()
+      recognizer.stop()
       recording = false
       submitForm(true)
     }
@@ -139,7 +132,7 @@
     ttsStop()
 
     updateChatSettings(nextChatId)
-    const nextChat = $chatsStorage.find((storedChat) => storedChat.id === nextChatId) as Chat | undefined
+    const nextChat = $chatsStorage.find((storedChat) => storedChat.id === nextChatId)
     if (!nextChat) return
 
     setCurrentChat(nextChatId)
@@ -161,33 +154,30 @@
         nextChat.startSession = false
         saveChatStore()
         // Auto start the session
-        setTimeout(() => { submitForm(false, true) }, 0)
+        setTimeout(() => {
+          submitForm(false, true)
+        }, 0)
       }
     }
   }
 
-  $: if (mounted && chat?.id === chatId) {
-    void initializeChat(chatId)
-  }
+  $effect(() => {
+    if (chatIndex >= 0 && chatId) {
+      untrack(() => initializeChat(chatId))
+    }
+  })
 
-  onDestroy(async () => {
-    // clean up
-    // abort any pending requests.
+  onDestroy(() => {
     chatRequest.controller.abort()
     ttsStop()
   })
 
-  onMount(() => {
-    mounted = true
-    initializeRecognition()
+  onMount(initializeRecognition)
+
+  $effect(() => {
+    if (input) sizeTextElements()
   })
 
-  // Scroll to the bottom of the chat on update
-  afterUpdate(() => {
-    sizeTextElements()
-  })
-
-  // Scroll to the bottom of the chat on update
   const focusInput = () => {
     if (!input) return
     input.focus()
@@ -213,7 +203,7 @@
     focusInput()
   }
 
-  const ttsStart = (text:string, recorded:boolean) => {
+  const ttsStart = (text: string, recorded: boolean) => {
     // Use TTS to read the response, if query was recorded
     if (recorded && 'SpeechSynthesisUtterance' in window) {
       const utterance = new SpeechSynthesisUtterance(text)
@@ -227,40 +217,50 @@
     }
   }
 
-  let waitingForCancel:any = 0
+  let waitingForCancel: any = $state(0)
 
   const cancelRequest = () => {
     if (!waitingForCancel) {
       // wait a second for another click to avoid accidental cancel
-      waitingForCancel = setTimeout(() => { waitingForCancel = 0 }, 1000)
+      waitingForCancel = setTimeout(() => {
+        waitingForCancel = 0
+      }, 1000)
       return
     }
-    clearTimeout(waitingForCancel); waitingForCancel = 0
+    clearTimeout(waitingForCancel)
+    waitingForCancel = 0
     chatRequest.controller.abort()
   }
 
-  const submitForm = async (recorded: boolean = false, skipInput: boolean = false, fillMessage: Message|undefined = undefined): Promise<void> => {
+  const submitForm = async (
+    recorded: boolean = false,
+    skipInput: boolean = false,
+    fillMessage: Message | undefined = undefined
+  ): Promise<void> => {
     // Compose the system prompt message if there are no messages yet - disabled for now
     if (chatRequest.updating) return
 
     lastSubmitRecorded = recorded
-  
+
     if (!skipInput) {
-      chat.sessionStarted = true
+      chat().sessionStarted = true
       saveChatStore()
       if (input.value !== '') {
         // Compose the input message
         const inputMessage: Message = { role: 'user', content: input.value, uuid: uuidv4() }
         addMessage(chatId, inputMessage)
-      } else if (!fillMessage && $currentChatMessages.length &&
-        $currentChatMessages[$currentChatMessages.length - 1].role === 'assistant') {
+      } else if (
+        !fillMessage &&
+        $currentChatMessages.length &&
+        $currentChatMessages[$currentChatMessages.length - 1].role === 'assistant'
+      ) {
         fillMessage = $currentChatMessages[$currentChatMessages.length - 1]
       }
-  
+
       // Clear the input value
       input.value = ''
       input.blur()
-  
+
       // Resize back to single line height
       input.style.height = 'auto'
     }
@@ -276,7 +276,7 @@
       const el = e.target as HTMLElement
       if (el && e.isTrusted && didScroll) {
         // from user
-        doScroll = (window.innerHeight + window.scrollY + 10) >= document.body.offsetHeight
+        doScroll = window.innerHeight + window.scrollY + 10 >= document.body.offsetHeight
       }
     }
 
@@ -284,9 +284,9 @@
 
     try {
       const response = await chatRequest.sendRequest($currentChatMessages, {
-        chat,
+        chat: chat(),
         autoAddMessages: true, // Auto-add and update messages in array
-        streaming: chatSettings.stream,
+        streaming: chat().settings.stream,
         fillMessage,
         onMessageChange: (messages) => {
           if (doScroll) scrollToBottom(true)
@@ -301,7 +301,7 @@
     } catch (e) {
       console.error(e)
     }
-  
+
     window.removeEventListener('scroll', checkUserScroll)
 
     chatRequest.updating = false
@@ -313,7 +313,8 @@
   const suggestName = async (): Promise<void> => {
     const suggestMessage: Message = {
       role: 'user',
-      content: "Using appropriate language, please tell me a short 6 word summary of this conversation's topic for use as a book title. Only respond with the summary.",
+      content:
+        "Using appropriate language, please tell me a short 6 word summary of this conversation's topic for use as a book title. Only respond with the summary.",
       uuid: uuidv4()
     }
 
@@ -323,7 +324,7 @@
     chatRequest.updating = true
     chatRequest.updatingMessage = 'Getting suggestion for chat name...'
     const response = await chatRequest.sendRequest(suggestMessages, {
-      chat,
+      chat: chat(),
       autoAddMessages: false,
       streaming: false,
       summaryRequest: true
@@ -343,22 +344,27 @@
         uuid: uuidv4()
       })
     } else {
-      response.getMessages().forEach(m => {
-        const name = m.content.split(/\s+/).slice(0, 8).join(' ').replace(/^[^a-z0-9!?]+|[^a-z0-9!?]+$/gi, '').trim()
-        if (name) chat.name = name
+      response.getMessages().forEach((m) => {
+        const name = m.content
+          .split(/\s+/)
+          .slice(0, 8)
+          .join(' ')
+          .replace(/^[^a-z0-9!?]+|[^a-z0-9!?]+$/gi, '')
+          .trim()
+        if (name) chat().name = name
       })
       saveChatStore()
     }
   }
 
-  function promptRename () {
+  function promptRename() {
     openModal(PromptInput, {
       title: 'Enter Name for Chat',
       label: 'Name',
-      value: chat.name,
+      value: chat().name,
       class: 'is-info',
       onSubmit: (value) => {
-        chat.name = (value || '').trim() || chat.name
+        chat().name = (value || '').trim() || chat().name
         saveChatStore()
         $checkStateChange++
       }
@@ -376,93 +382,145 @@
       recognition?.start()
     }
   }
-
 </script>
-{#if chat}
-<ChatSettingsModal chatId={chatId} bind:show={showSettingsModal} />
-<div class="chat-page" style="--running-totals: {Object.entries(chat.usage || {}).length}">
-<div class="chat-content">
-<nav class="level chat-header">
-  <div class="level-left">
-    <div class="level-item">
-      <p class="subtitle is-5">
-        <span>{chat.name || `Chat ${chat.id}`}</span>
-        <button type="button" class="greyscale ml-2 is-hidden has-text-weight-bold editbutton" title="Rename chat" on:click={promptRename}><Fa icon={faPenToSquare} /></button>
-        <button type="button" class="greyscale ml-2 is-hidden has-text-weight-bold editbutton" title="Suggest a chat name" on:click={suggestName}><Fa icon={faLightbulb} /></button>
-      </p>
+
+{#if chat()}
+  <ChatSettingsModal {chatId} bind:this={settingsModal} />
+  <div class="chat-page" style="--running-totals: {Object.entries(chat().usage || {}).length}">
+    <div class="chat-content">
+      <nav class="level chat-header">
+        <div class="level-left">
+          <div class="level-item">
+            <p class="subtitle is-5">
+              <span>{chat().name || `Chat ${chatId}`}</span>
+              <button
+                type="button"
+                class="greyscale ml-2 is-hidden has-text-weight-bold editbutton"
+                title="Rename chat"
+                onclick={promptRename}
+              >
+                <Fa icon={faPenToSquare} />
+              </button>
+              <button
+                type="button"
+                class="greyscale ml-2 is-hidden has-text-weight-bold editbutton"
+                title="Suggest a chat name"
+                onclick={suggestName}
+              >
+                <Fa icon={faLightbulb} />
+              </button>
+            </p>
+          </div>
+        </div>
+      </nav>
+
+      <Messages {chatId} chat={chat()} />
+
+      {#if chatRequest.updating === true || $currentChatId === 0}
+        <article class="message is-success assistant-message">
+          <div class="message-body content">
+            <span class="is-loading"></span>
+            <span>{chatRequest.updatingMessage}</span>
+          </div>
+        </article>
+      {/if}
+
+      {#if
+        $currentChatId !== 0 &&
+        ($currentChatMessages.length === 0 ||
+          ($currentChatMessages.length === 1 && $currentChatMessages[0].role === 'system'))
+      }
+        <Prompts {input} />
+      {/if}
     </div>
-  </div>
-</nav>
-
-<Messages messages={$currentChatMessages} chatId={chatId} chat={chat} />
-
-{#if chatRequest.updating === true || $currentChatId === 0}
-  <article class="message is-success assistant-message">
-    <div class="message-body content">
-      <span class="is-loading" ></span>
-      <span>{chatRequest.updatingMessage}</span>
-    </div>
-  </article>
-{/if}
-
-{#if $currentChatId !== 0 && ($currentChatMessages.length === 0 || ($currentChatMessages.length === 1 && $currentChatMessages[0].role === 'system'))}
-  <Prompts bind:input />
-{/if}
-</div>
-<Footer class="prompt-input-container" strongMask={true}>
-  <form class="field has-addons has-addons-right is-align-items-flex-end" on:submit|preventDefault={() => submitForm()}>
-    <p class="control is-expanded">
-      <textarea
-        class="input is-info is-focused chat-input auto-size"
-        placeholder="[{chat.settings.model}] Type your message here..."
-        rows="1"
-        on:keydown={e => {
-          // Only send if Enter is pressed, not Shift+Enter
-          if (e.key === 'Enter' && !e.shiftKey) {
-            e.stopPropagation()
-            submitForm()
-            e.preventDefault()
-          }
+    <Footer class="prompt-input-container" strongMask={true}>
+      <form
+        class="field has-addons has-addons-right is-align-items-flex-end"
+        onsubmit={(event) => {
+          event.preventDefault()
+          submitForm()
         }}
-        on:input={e => autoGrowInputOnEvent(e)}
-        bind:this={input}
-      ></textarea>
-    </p>
-    <p class="control mic" class:is-hidden={!recognition}>
-      <button class="button" class:is-disabled={chatRequest.updating} class:is-pulse={recording} on:click|preventDefault={recordToggle}
-        ><span class="icon"><Fa icon={faMicrophone} /></span></button
       >
-    </p>
-    <p class="control settings">
-      <button title="Chat/Profile Settings" class="button" on:click|preventDefault={showSettingsModal}><span class="icon"><Fa icon={faGear} /></span></button>
-    </p>
-    <p class="control queue">
-      <button title="Queue message, don't send yet" class:is-disabled={chatRequest.updating} class="button is-ghost" on:click|preventDefault={addNewMessage}><span class="icon"><Fa icon={faArrowUpFromBracket} /></span></button>
-    </p>
-    {#if chatRequest.updating}
-    <p class="control send">
-      <button title="Cancel Response" class="button is-danger" type="button" on:click={cancelRequest}><span class="icon">
-        {#if waitingForCancel}
-        <Fa icon={faCircleCheck} />
+        <p class="control is-expanded">
+          <textarea
+            class="input is-info is-focused chat-input auto-size"
+            placeholder="[{chat().settings.model}] Type your message here..."
+            rows="1"
+            onkeydown={(e) => {
+              // Only send if Enter is pressed, not Shift+Enter
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.stopPropagation()
+                submitForm()
+                e.preventDefault()
+              }
+            }}
+            oninput={(e) => autoGrowInputOnEvent(e)}
+            bind:this={input}
+          ></textarea>
+        </p>
+        <p class={['control mic', { 'is-hidden': !recognition }]}>
+          <button
+            class={['button', { 'is-disabled': chatRequest.updating, 'is-pulse': recording }]}
+            type="button"
+            onclick={() => recordToggle()}
+          >
+            <span class="icon"><Fa icon={faMicrophone} /></span>
+          </button>
+        </p>
+        <p class="control settings">
+          <button
+            title="Chat/Profile Settings"
+            class="button"
+            type="button"
+            onclick={() => settingsModal.show()}
+          >
+            <span class="icon"><Fa icon={faGear} /></span>
+          </button>
+        </p>
+        <p class="control queue">
+          <button
+            title="Queue message, don't send yet"
+            class={['button is-ghost', { 'is-disabled': chatRequest.updating }]}
+            type="button"
+            onclick={() => addNewMessage()}
+          >
+            <span class="icon"><Fa icon={faArrowUpFromBracket} /></span>
+          </button>
+        </p>
+        {#if chatRequest.updating}
+          <p class="control send">
+            <button
+              title="Cancel Response"
+              class="button is-danger"
+              type="button"
+              onclick={cancelRequest}
+            >
+              <span class="icon">
+                {#if waitingForCancel}
+                  <Fa icon={faCircleCheck} />
+                {:else}
+                  <Fa icon={faCommentSlash} />
+                {/if}
+              </span>
+            </button>
+          </p>
         {:else}
-        <Fa icon={faCommentSlash} />
+          <p class="control send">
+            <button title="Send" class="button is-info" type="submit">
+              <span class="icon"><Fa icon={faPaperPlane} /></span>
+            </button>
+          </p>
         {/if}
-      </span></button>
-    </p>
-    {:else}
-    <p class="control send">
-      <button title="Send" class="button is-info" type="submit"><span class="icon"><Fa icon={faPaperPlane} /></span></button>
-    </p>
-    {/if}
-  </form>
-  <div class="content has-text-centered running-total-container">
-    {#each Object.entries(chat.usage || {}) as [model, usage]}
-    <p class="is-size-7 running-totals">
-      <em>{getModelDetail(model || '').label || model}</em> total <span class="has-text-weight-bold">{usage.total_tokens}</span>
-      tokens ~= <span class="has-text-weight-bold">${getPrice(usage, model).toFixed(6)}</span>
-    </p>
-    {/each}
+      </form>
+      <div class="content has-text-centered running-total-container">
+        {#each Object.entries(chat().usage || {}) as [model, usage]}
+          <p class="is-size-7 running-totals">
+            <em>{getModelDetail(model || '').label || model}</em> total
+            <span class="has-text-weight-bold">{usage.total_tokens}</span> tokens ~=
+            <span class="has-text-weight-bold">${getPrice(usage, model).toFixed(6)}</span>
+          </p>
+        {/each}
+      </div>
+    </Footer>
   </div>
-</Footer>
-</div>
 {/if}

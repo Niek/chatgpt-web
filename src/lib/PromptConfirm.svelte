@@ -1,66 +1,76 @@
 <script lang="ts">
-  import { closeModal } from 'svelte-modals/legacy'
+  import { closeModal } from './Modals'
 
-  export let isOpen:boolean
+  interface Props {
+    title: string
+    message: string
+    asHtml?: boolean
+    onConfirm: () => boolean | void
+    onCancel?: (() => boolean | void) | null
+    confirmButton?: string
+    confirmButtonClass?: string
+    cancelButton?: string
+    cancelButtonClass?: string
+    class?: string
+  }
 
-  export let title:string
-  export let message:string
-  export let asHtml:boolean = false
-
-  export let onConfirm:()=>boolean|void
-  export let onCancel:(()=>boolean|void)|null = null
-
-  export let confirmButton:string = 'Yes'
-  export let confirmButtonClass:string = 'is-info'
-  export let cancelButton:string = 'No'
-  export let cancelButtonClass:string = ''
-  let classes:string = ''
-  export { classes as class }
+  let {
+    title,
+    message,
+    asHtml = false,
+    onConfirm,
+    onCancel = null,
+    confirmButton = 'Yes',
+    confirmButtonClass = 'is-info',
+    cancelButton = 'No',
+    cancelButtonClass = '',
+    class: classes = ''
+  }: Props = $props()
 
   const doCancel = () => {
     closeModal()
-    onCancel && onCancel()
+    onCancel?.()
   }
 
   const doConfirm = () => {
     closeModal()
     onConfirm()
   }
-
 </script>
 
-{#if isOpen}
-<div class="modal is-active" on:modal-esc={doCancel}>
+<div class="modal is-active" onmodal-esc={doCancel}>
   <button
     type="button"
     class="modal-background"
     aria-label="Close confirmation"
-    on:click={doCancel}
+    onclick={doCancel}
   ></button>
   <div class="modal-content nomax">
     <article class="message {classes}">
       <div class="message-header">
         <p>{title}</p>
-        <button class="delete" aria-label="close" type="button" on:click={doCancel}></button>
+        <button class="delete" aria-label="close" type="button" onclick={doCancel}></button>
       </div>
       <div class="message-body">
         {#if asHtml}{@html message}{:else}{message}{/if}
       </div>
       <div class="message-footer">
         <div class="level is-mobile">
-          <div class="level-right">
-          </div>
+          <div class="level-right"></div>
           <div class="level-right">
             <div class="level-item">
-              <button class="button {confirmButtonClass}" type="button" on:click={doConfirm} >{confirmButton}</button>
+              <button class="button {confirmButtonClass}" type="button" onclick={doConfirm}>
+                {confirmButton}
+              </button>
             </div>
-            <div class="level-item">      
-              <button class="button {cancelButtonClass}" type="button" on:click={doCancel} >{cancelButton}</button>
+            <div class="level-item">
+              <button class="button {cancelButtonClass}" type="button" onclick={doCancel}>
+                {cancelButton}
+              </button>
             </div>
           </div>
         </div>
-      </div>     
+      </div>
     </article>
   </div>
 </div>
-{/if}

@@ -1,80 +1,97 @@
 <script lang="ts">
   import ChatMenuItem from './ChatMenuItem.svelte'
-  import { chatsStorage, pinMainMenu, checkStateChange, getChatSortOption, setChatSortOption } from './Storage.svelte'
+  import {
+    chatsStorage,
+    pinMainMenu,
+    apiKeyStorage,
+    globalStorage,
+    setChatSortOption
+  } from './Storage'
   import Fa from 'svelte-fa'
   import { faSquarePlus, faKey } from '@fortawesome/free-solid-svg-icons/index'
   import ChatOptionMenu from './ChatOptionMenu.svelte'
   import logo from '../assets/logo.svg'
+  import { fromAction } from 'svelte/attachments'
   import { clickOutside } from 'svelte-use-click-outside'
-  import { startNewChatWithWarning } from './Util.svelte'
-  import { chatSortOptions } from './Settings.svelte'
-  import { hasActiveModels } from './Models.svelte'
+  import { startNewChatWithWarning } from './Util'
+  import { chatSortOptions, globalDefaults } from './Settings'
   import { activeChatId } from './RouteState'
 
-  $: sortedChats = $chatsStorage.sort(getChatSortOption().sortFn)
+  const sortOption = $derived(
+    chatSortOptions[$globalStorage.chatSort] || chatSortOptions[globalDefaults.chatSort]
+  )
+  const sortedChats = $derived($chatsStorage.toSorted(sortOption.sortFn))
+  const hasModels = $derived(!!$apiKeyStorage)
 
-  let sortOption = getChatSortOption()
-  let hasModels = hasActiveModels()
-
-  const onStateChange = (...args:any) => {
-    sortOption = getChatSortOption()
-    sortedChats = $chatsStorage.sort(sortOption.sortFn)
-    hasModels = hasActiveModels()
-  }
-
-  $: onStateChange($checkStateChange)
-
-  let showSortMenu = false
-
+  let showSortMenu = $state(false)
 </script>
 
-<aside class="menu main-menu" class:pinned={$pinMainMenu} use:clickOutside={() => { $pinMainMenu = false }}>
+<aside
+  class={['menu main-menu', { pinned: $pinMainMenu }]}
+  {@attach fromAction(clickOutside, () => () => {
+    $pinMainMenu = false
+  })}
+>
   <div class="menu-expanse">
-      <div class="navbar-brand menu-nav-bar">
-        <a class="navbar-item gpt-logo" href="#/">
-          <img src={logo} alt="ChatGPT-web" width="24" height="24" />
-          <p class="ml-2 is-size-5 has-text-weight-bold">ChatGPT-web</p>
-        </a>
-        <div class="chat-option-menu navbar-item is-pulled-right">
-          <ChatOptionMenu chatId={$activeChatId} />
-        </div>
+    <div class="navbar-brand menu-nav-bar">
+      <a class="navbar-item gpt-logo" href="#/">
+        <img src={logo} alt="ChatGPT-web" width="24" height="24" />
+        <p class="ml-2 is-size-5 has-text-weight-bold">ChatGPT-web</p>
+      </a>
+      <div class="chat-option-menu navbar-item is-pulled-right">
+        <ChatOptionMenu chatId={$activeChatId} />
       </div>
+    </div>
     <ul class="menu-list menu-expansion-list">
       {#if sortedChats.length === 0}
         <li><span class="panel-block is-disabled">No chats yet...</span></li>
       {:else}
-        {#key $checkStateChange}
-        {#each sortedChats as chat, i}       
-        {#key chat.id}
-        <ChatMenuItem activeChatId={$activeChatId} chat={chat} prevChat={sortedChats[i - 1]} nextChat={sortedChats[i + 1]} />
-        {/key}
+        {#each sortedChats as chat, i (chat.id)}
+          <ChatMenuItem
+            activeChatId={$activeChatId}
+            chat={sortedChats[i]}
+            prevChat={sortedChats[i - 1]}
+            nextChat={sortedChats[i + 1]}
+          />
         {/each}
-        {/key}
       {/if}
     </ul>
     <div class="level is-mobile bottom-buttons p-1">
       <div class="level-left">
-        <div class="dropdown is-left is-up" class:is-active={showSortMenu} use:clickOutside={() => { showSortMenu = false }}>
+        <div
+          class={['dropdown is-left is-up', { 'is-active': showSortMenu }]}
+          {@attach fromAction(clickOutside, () => () => {
+            showSortMenu = false
+          })}
+        >
           <div class="dropdown-trigger">
-            <button class="button" aria-haspopup="true" aria-controls="dropdown-menu3" on:click|preventDefault|stopPropagation={() => { showSortMenu = !showSortMenu }}>
-              <span class="icon"><Fa icon={sortOption.icon}/></span>
+            <button
+              class="button"
+              aria-haspopup="true"
+              aria-controls="dropdown-menu3"
+              onclick={(event) => {
+                event.stopPropagation()
+                event.preventDefault()
+                showSortMenu = !showSortMenu
+              }}
+            >
+              <span class="icon"><Fa icon={sortOption.icon} /></span>
             </button>
           </div>
           <div class="dropdown-menu" id="dropdown-menu3" role="menu">
             <div class="dropdown-content">
               {#each Object.values(chatSortOptions) as opt}
-              <button
-                type="button"
-                class="dropdown-item"
-                class:is-active={sortOption === opt}
-                on:click={() => {
-                  showSortMenu = false
-                  setChatSortOption(opt.value)
-                }}
-              >
-                <span class="menu-icon"><Fa icon={opt.icon}/></span> 
-                {opt.text}
-              </button>
+                <button
+                  type="button"
+                  class={['dropdown-item', { 'is-active': sortOption === opt }]}
+                  onclick={() => {
+                    showSortMenu = false
+                    setChatSortOption(opt.value)
+                  }}
+                >
+                  <span class="menu-icon"><Fa icon={opt.icon} /></span>
+                  {opt.text}
+                </button>
               {/each}
             </div>
           </div>
@@ -82,14 +99,23 @@
       </div>
       <div class="level-right">
         {#if !hasModels}
-        <div class="level-item">
-          <a href="#/" class="panel-block" class:is-disabled={!hasModels}
-            ><span class="greyscale mr-1"><Fa icon={faKey} /></span> API Setting</a
-          ></div>
+          <div class="level-item">
+            <a href="#/" class={['panel-block', { 'is-disabled': !hasModels }]}>
+              <span class="greyscale mr-1"><Fa icon={faKey} /></span> API Setting
+            </a>
+          </div>
         {:else}
-        <div class="level-item">
-          <button on:click={async () => { $pinMainMenu = false; await startNewChatWithWarning($activeChatId) }} class="panel-block button" title="Start new chat with default profile" class:is-disabled={!hasModels}
-            ><span class="greyscale mr-1"><Fa icon={faSquarePlus} /></span> New chat</button>
+          <div class="level-item">
+            <button
+              onclick={async () => {
+                $pinMainMenu = false
+                await startNewChatWithWarning($activeChatId)
+              }}
+              class={['panel-block button', { 'is-disabled': !hasModels }]}
+              title="Start new chat with default profile"
+            >
+              <span class="greyscale mr-1"><Fa icon={faSquarePlus} /></span> New chat
+            </button>
           </div>
         {/if}
       </div>

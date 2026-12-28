@@ -22,8 +22,11 @@ jobs:
         with:
           node-version: '26'
 
-      - name: Build
-        run: npm ci && npm run lint && npm run build:github
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run check
+      - run: npm run build:github
 
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4
