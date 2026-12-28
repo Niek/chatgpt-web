@@ -2,6 +2,8 @@
   "extends": "@tsconfig/svelte/tsconfig.json",
   "compilerOptions": {
     "target": "ESNext",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
     "useDefineForClassFields": true,
     "module": "ESNext",
     "resolveJsonModule": true,

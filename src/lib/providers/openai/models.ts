@@ -41,7 +41,10 @@ const chatModelBase: Omit<ModelDetail, 'max'> = {
   request: chatRequest,
   check: checkModel,
   getTokens: (value) => encode(value),
-  getEndpoint: () => joinApiUrl(getApiBase(), getEndpointCompletions(getProviderId())),
+  getEndpoint: () => {
+    const apiBase = getApiBase()
+    return joinApiUrl(apiBase, getEndpointCompletions(getProviderId(), apiBase))
+  },
   hideSetting: (chatId, setting) => !!hiddenSettings[setting.key],
   countMessageTokens: (message: Message, model: Model) => {
     return countTokens(

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { after, before, test } from 'node:test'
 import { inflateSync } from 'node:zlib'
-import { createMockServer } from './server.mjs'
+import { createMockServer, stream } from './server.mjs'
 
 const server = createMockServer()
 let base
@@ -42,6 +42,20 @@ test('streamed deltas reproduce the requested text and terminate with a stop and
   const text = choices.map((choice) => choice.delta.content).join('')
   assert.equal(text.split('\n').length, 2)
   assert.equal(text, (await (await chat('l2')).json()).choices[0].message.content)
+})
+
+test('disconnecting after the last delta suppresses stop and DONE', async () => {
+  const res = {
+    destroyed: false,
+    writeHead() {},
+    write() {
+      assert.equal(this.destroyed, false)
+      this.destroyed = true
+    },
+    end: () => assert.fail('ended a disconnected stream')
+  }
+  await stream(res, 'mock-model', 'one')
+  assert(res.destroyed)
 })
 
 test('markup fixtures and both image routes work without credentials', async () => {

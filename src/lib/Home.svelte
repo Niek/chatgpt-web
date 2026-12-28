@@ -14,13 +14,9 @@
   import { replace } from 'svelte-spa-router'
   import { onMount } from 'svelte'
   import { hasActiveModels } from './Models'
-  import {
-    getProvider,
-    isProviderId,
-    providers,
-    type ProviderId
-  } from './providers/openai/providers'
+  import { getProvider, providers, type ProviderId } from './providers/openai/providers'
   import { resetSupportedModels, testProviderConnection } from './providers/openai/util'
+  import { dockerConfig } from './DockerConfig'
 
   let providerId: ProviderId = $state(getProviderId())
   let apiKey = $state(getApiKey())
@@ -33,38 +29,14 @@
   let provider = $derived(getProvider(providerId))
   let apiBase = $derived(providerId === 'custom' ? customApiBase : provider.apiBase)
 
-  // Container defaults only prefill the form. Never redirect a saved key to another provider.
-  async function loadDefaults() {
-    testing = true
-    try {
-      const response = await fetch('./config.json', {
-        cache: 'no-store',
-        signal: AbortSignal.timeout(5000)
-      })
-      if (!response.ok) throw new Error()
-      const { apiBase = '', provider = apiBase ? 'custom' : providerId } = await response.json()
-      if (!isProviderId(provider) || typeof apiBase !== 'string') throw new Error()
-      if (apiBase) {
-        const url = new URL(apiBase)
-        if (
-          provider !== 'custom' ||
-          !['https:', 'http:'].includes(url.protocol) ||
-          url.username ||
-          url.password
-        )
-          throw new Error()
-      }
-      providerId = provider
-      if (provider === 'custom') customApiBase = apiBase
-    } catch {
-      apiError = 'Could not load config.json. Choose a provider below.'
-    } finally {
-      testing = false
-    }
-  }
-
   onMount(() => {
-    if (import.meta.env.MODE === 'docker' && !getApiKey()) void loadDefaults()
+    if (!dockerConfig) {
+      apiError = 'Could not load config.json. Choose a provider below.'
+    } else if (!getApiKey()) {
+      // Only prefill supplied fields. Never redirect a saved key to another provider.
+      providerId = dockerConfig.provider ?? providerId
+      customApiBase = dockerConfig.apiBase ?? customApiBase
+    }
     if (!$started) {
       $started = true
       if (hasActiveModels() && getChat($lastChatId)) {

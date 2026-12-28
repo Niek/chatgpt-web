@@ -67,11 +67,19 @@ To preselect a provider, save a JSON file such as `provider.local` with `{"provi
 ```json
 {
   "provider": "custom",
-  "apiBase": "https://example.com"
+  "apiBase": "https://example.com",
+  "endpoints": {
+    "models": "/models",
+    "completions": "/chat/completions",
+    "generations": "/images/generations",
+    "embeddings": "/embeddings"
+  }
 }
 ```
 
-Run `CHATGPT_CONFIG=./provider.local docker compose up -d --force-recreate`, or pass `-v "$PWD/provider.local:/public/config.json:ro"` to `docker run`. The app uses this file to prefill the setup form on browsers without a saved key. The endpoint must be reachable from the browser and allow cross-origin requests.
+Run `CHATGPT_CONFIG=./provider.local docker compose up -d --force-recreate`, or pass `-v "$PWD/provider.local:/public/config.json:ro"` to `docker run`. The app prefills the provider and API base only in browsers without a saved key. The endpoint must be reachable from the browser and allow cross-origin requests.
+
+The `endpoints` object is optional. When migrating from the development container, move any `VITE_ENDPOINT_*` paths into the corresponding lowercase fields above. Each path starts with a single slash and is appended to `apiBase`. Omit any field to use its default path. Overrides apply only to the matching custom API base, including when you reopen saved chats.
 
 ## Development
 

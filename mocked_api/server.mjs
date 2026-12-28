@@ -15,7 +15,7 @@ function reply(prompt) {
   return 'Default mock answer from mocked API'
 }
 
-async function stream(res, model, answer) {
+export async function stream(res, model, answer) {
   res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' })
   function chunk(delta, finish_reason = null) {
     const data = { id: 'mock-stream', model, choices: [{ index: 0, finish_reason, delta }] }
@@ -26,6 +26,7 @@ async function stream(res, model, answer) {
     chunk({ content: answer.slice(i, i + 8) })
     await sleep(80)
   }
+  if (res.destroyed) return
   chunk({}, 'stop')
   res.end('data: [DONE]\n\n')
 }
