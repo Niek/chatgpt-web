@@ -50,7 +50,7 @@ Image generation is available for providers with a compatible image endpoint. Ch
 From a checkout, run `docker compose up -d --build` and open <http://localhost:5173/>.
 Only the web container starts by default. Run `docker compose down` to stop it.
 
-Each successful Docker workflow on `main` publishes an AMD64 and ARM64 image to GHCR with the tags `latest` and the full commit SHA. To run the published image directly:
+Each successful Docker workflow on `main` publishes an AMD64 and ARM64 image to GHCR tagged with the full commit SHA. Only the current tip of `main` updates `latest`. To run the published image directly:
 
 ```bash
 docker run --rm --read-only -p 127.0.0.1:5173:8080 ghcr.io/niek/chatgpt-web:latest
@@ -127,7 +127,7 @@ Install the [Tauri platform prerequisites](https://v2.tauri.app/start/prerequisi
 - `npm run tauri dev` starts Vite and the desktop app.
 - `npm run tauri build` builds the frontend and produces native packages under `src-tauri/target/release/bundle/`.
 
-Pull requests build macOS DMG, Windows NSIS and Linux Debian packages. To prepare a release, update the version in `src-tauri/Cargo.toml`, refresh `src-tauri/Cargo.lock` with Cargo and push a matching `vX.Y.Z` tag. The desktop workflow attaches the installers to a draft GitHub release for review. It does not configure distribution signing or notarization.
+Desktop packaging runs only on version tags. To prepare a release, update the version in `src-tauri/Cargo.toml`, refresh `src-tauri/Cargo.lock` with Cargo and push a matching `vX.Y.Z` tag. The workflow attaches macOS DMG, Windows NSIS and Linux Debian installers to a draft GitHub release for review. It does not configure distribution signing or notarization.
 
 ## Contributors
 
