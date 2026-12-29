@@ -26,6 +26,8 @@ export type Provider = {
     completions: string
     models: string
     embeddings: string
+    // For providers with a public model list: rejects an invalid API key.
+    key?: string
   }
   image?: ImageProvider
   documentationUrl: string
@@ -153,7 +155,7 @@ export const providers: Provider[] = [
     id: 'voight',
     name: 'Voight',
     apiBase: 'https://gateway.voight.xyz',
-    endpoints: openAiEndpoints,
+    endpoints: { ...openAiEndpoints, key: '/v1/key' },
     documentationUrl: 'https://docs.voight.xyz/gateway/quickstart',
     apiKeyUrl: 'https://dashboard.voight.xyz/keys'
   },
