@@ -9,6 +9,7 @@ export type ProviderId =
   | 'orcarouter'
   | 'martllm'
   | 'atlascloud'
+  | 'gutsverse'
   | 'custom'
 
 export type ImageProvider = {
@@ -149,6 +150,14 @@ export const providers: Provider[] = [
     apiKeyUrl: 'https://console.atlascloud.ai/api-keys'
   },
   {
+    id: 'gutsverse',
+    name: 'Guts Verse',
+    apiBase: 'https://api.gutsverse.com',
+    endpoints: openAiEndpoints,
+    documentationUrl: 'https://gutsverse.com/docs',
+    apiKeyUrl: 'https://gutsverse.com/console'
+  },
+  {
     id: 'custom',
     name: 'Custom OpenAI-compatible',
     apiBase: '',
@@ -199,7 +208,10 @@ export const inferProviderId = (apiBase: string): ProviderId => {
   if (normalized.includes('api.martllm.com')) return 'martllm'
   if (!normalized || normalized.includes('api.openai.com')) return 'openai'
   try {
-    return new URL(normalized).hostname === 'api.atlascloud.ai' ? 'atlascloud' : 'custom'
+    const { hostname } = new URL(normalized)
+    if (hostname === 'api.atlascloud.ai') return 'atlascloud'
+    if (hostname === 'api.gutsverse.com') return 'gutsverse'
+    return 'custom'
   } catch {
     return 'custom'
   }
