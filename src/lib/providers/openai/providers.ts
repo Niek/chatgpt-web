@@ -9,6 +9,7 @@ export type ProviderId =
   | 'orcarouter'
   | 'martllm'
   | 'atlascloud'
+  | 'voight'
   | 'custom'
 
 export type ImageProvider = {
@@ -149,6 +150,14 @@ export const providers: Provider[] = [
     apiKeyUrl: 'https://console.atlascloud.ai/api-keys'
   },
   {
+    id: 'voight',
+    name: 'Voight',
+    apiBase: 'https://gateway.voight.xyz',
+    endpoints: openAiEndpoints,
+    documentationUrl: 'https://docs.voight.xyz/gateway/quickstart',
+    apiKeyUrl: 'https://dashboard.voight.xyz/keys'
+  },
+  {
     id: 'custom',
     name: 'Custom OpenAI-compatible',
     apiBase: '',
@@ -199,7 +208,10 @@ export const inferProviderId = (apiBase: string): ProviderId => {
   if (normalized.includes('api.martllm.com')) return 'martllm'
   if (!normalized || normalized.includes('api.openai.com')) return 'openai'
   try {
-    return new URL(normalized).hostname === 'api.atlascloud.ai' ? 'atlascloud' : 'custom'
+    const { hostname } = new URL(normalized)
+    if (hostname === 'api.atlascloud.ai') return 'atlascloud'
+    if (hostname === 'gateway.voight.xyz') return 'voight'
+    return 'custom'
   } catch {
     return 'custom'
   }
