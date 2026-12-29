@@ -303,6 +303,17 @@
         "code",
         "doc"
       ]
+    },
+    {
+      "login": "Seenfinity",
+      "name": "Seenfinity",
+      "avatar_url": "https://avatars.githubusercontent.com/u/196230607?v=4",
+      "profile": "https://seenfinity.dev",
+      "contributions": [
+        "code",
+        "test",
+        "doc"
+      ]
     }
   ],
   "files": [
