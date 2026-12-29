@@ -2,10 +2,19 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   getProviderHeaders,
+  inferProviderId,
   isProviderConfigured,
   providerRequiresApiKey,
   providers
 } from './providers.ts'
+
+test('Atlas Cloud is inferred only from its exact API hostname', () => {
+  assert.equal(inferProviderId('https://api.atlascloud.ai'), 'atlascloud')
+  assert.equal(inferProviderId('https://API.ATLASCLOUD.AI/v1/'), 'atlascloud')
+  assert.equal(inferProviderId('https://proxy.example/api.atlascloud.ai/v1'), 'custom')
+  assert.equal(inferProviderId('https://api.atlascloud.ai.example/v1'), 'custom')
+  assert.equal(inferProviderId('/api.atlascloud.ai/v1'), 'custom')
+})
 
 test('a custom endpoint with a base URL is usable without an API key', () => {
   assert.equal(providerRequiresApiKey('custom'), false)
