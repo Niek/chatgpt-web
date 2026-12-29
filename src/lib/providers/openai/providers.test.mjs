@@ -16,6 +16,13 @@ test('Atlas Cloud is inferred only from its exact API hostname', () => {
   assert.equal(inferProviderId('/api.atlascloud.ai/v1'), 'custom')
 })
 
+test('Voight is inferred only from its exact Gateway hostname', () => {
+  assert.equal(inferProviderId('https://gateway.voight.xyz'), 'voight')
+  assert.equal(inferProviderId('https://GATEWAY.VOIGHT.XYZ/v1/'), 'voight')
+  assert.equal(inferProviderId('https://proxy.example/gateway.voight.xyz/v1'), 'custom')
+  assert.equal(inferProviderId('https://gateway.voight.xyz.example/v1'), 'custom')
+})
+
 test('a custom endpoint with a base URL is usable without an API key', () => {
   assert.equal(providerRequiresApiKey('custom'), false)
   assert.equal(isProviderConfigured('custom', 'http://localhost:8000/v1', ''), true)
