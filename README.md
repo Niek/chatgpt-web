@@ -40,6 +40,7 @@ The setup screen has presets for:
 - [OpenRouter](https://openrouter.ai/docs/quickstart)
 - [MartLLM](https://martllm.com/)
 - [OrcaRouter](https://docs.orcarouter.ai/)
+- [Atlas Cloud](https://www.atlascloud.ai/docs)
 - Any custom OpenAI-compatible API
 
 Anthropic's compatibility layer is intended primarily for testing and comparison. Some OpenAI request fields are ignored or translated; see [Anthropic's compatibility documentation](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk) for the current limitations.
