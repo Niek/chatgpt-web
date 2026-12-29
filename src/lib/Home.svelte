@@ -57,6 +57,7 @@
 
   const selectProvider = (event: Event) => {
     providerId = (event.target as HTMLSelectElement).value as ProviderId
+    apiKey = ''
     apiError = ''
     apiSuccess = ''
   }

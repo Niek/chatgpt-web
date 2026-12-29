@@ -198,22 +198,17 @@ export const normalizeApiBase = (apiBase: string): string => {
   return apiBase.trim().replace(/\/+$/, '')
 }
 
+const providerByHost = new Map(
+  providers
+    .filter(({ apiBase }) => apiBase)
+    .map(({ id, apiBase }) => [new URL(apiBase).hostname, id])
+)
+
 export const inferProviderId = (apiBase: string): ProviderId => {
-  const normalized = normalizeApiBase(apiBase).toLowerCase()
-  if (normalized.includes('api.anthropic.com')) return 'anthropic'
-  if (normalized.includes('api.x.ai')) return 'xai'
-  if (normalized.includes('generativelanguage.googleapis.com')) return 'gemini'
-  if (normalized.includes('api.mistral.ai')) return 'mistral'
-  if (normalized.includes('apipie.ai')) return 'apipie'
-  if (normalized.includes('openrouter.ai')) return 'openrouter'
-  if (normalized.includes('api.orcarouter.ai')) return 'orcarouter'
-  if (normalized.includes('api.martllm.com')) return 'martllm'
-  if (!normalized || normalized.includes('api.openai.com')) return 'openai'
+  const normalized = normalizeApiBase(apiBase)
+  if (!normalized) return 'openai'
   try {
-    const { hostname } = new URL(normalized)
-    if (hostname === 'api.atlascloud.ai') return 'atlascloud'
-    if (hostname === 'gateway.voight.xyz') return 'voight'
-    return 'custom'
+    return providerByHost.get(new URL(normalized).hostname) ?? 'custom'
   } catch {
     return 'custom'
   }
