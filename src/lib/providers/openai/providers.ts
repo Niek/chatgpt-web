@@ -8,6 +8,7 @@ export type ProviderId =
   | 'openrouter'
   | 'orcarouter'
   | 'martllm'
+  | 'atlascloud'
   | 'custom'
 
 export type ImageProvider = {
@@ -140,6 +141,16 @@ export const providers: Provider[] = [
     apiKeyUrl: 'https://martllm.com/dashboard/keys'
   },
   {
+    id: 'atlascloud',
+    name: 'Atlas Cloud',
+    apiBase: 'https://api.atlascloud.ai',
+    endpoints: openAiEndpoints,
+    documentationUrl:
+      'https://www.atlascloud.ai/docs?utm_source=github&utm_medium=link&utm_campaign=chatgpt-web',
+    apiKeyUrl:
+      'https://console.atlascloud.ai/api-keys?utm_source=github&utm_medium=link&utm_campaign=chatgpt-web'
+  },
+  {
     id: 'custom',
     name: 'Custom OpenAI-compatible',
     apiBase: '',
@@ -188,6 +199,7 @@ export const inferProviderId = (apiBase: string): ProviderId => {
   if (normalized.includes('openrouter.ai')) return 'openrouter'
   if (normalized.includes('api.orcarouter.ai')) return 'orcarouter'
   if (normalized.includes('api.martllm.com')) return 'martllm'
+  if (normalized.includes('api.atlascloud.ai')) return 'atlascloud'
   if (!normalized || normalized.includes('api.openai.com')) return 'openai'
   return 'custom'
 }
