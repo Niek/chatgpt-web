@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  apiKeyForProvider,
   getProviderHeaders,
   inferProviderId,
   isProviderConfigured,
@@ -21,6 +22,39 @@ test('Voight is inferred only from its exact Gateway hostname', () => {
   assert.equal(inferProviderId('https://GATEWAY.VOIGHT.XYZ/v1/'), 'voight')
   assert.equal(inferProviderId('https://proxy.example/gateway.voight.xyz/v1'), 'custom')
   assert.equal(inferProviderId('https://gateway.voight.xyz.example/v1'), 'custom')
+})
+
+test('BF16.ai is inferred only from its exact API hostname', () => {
+  assert.equal(inferProviderId('https://api.bf16.ai'), 'bf16')
+  assert.equal(inferProviderId('https://API.BF16.AI/v1/'), 'bf16')
+  assert.equal(inferProviderId('https://proxy.example/api.bf16.ai/v1'), 'custom')
+  assert.equal(inferProviderId('https://api.bf16.ai.example/v1'), 'custom')
+  assert.equal(inferProviderId('/api.bf16.ai/v1'), 'custom')
+})
+
+test('a saved key is scoped to both the provider and its configured base', () => {
+  const apiBase = 'https://api.openai.com'
+  const saved = { provider: 'openai', apiBase, apiKey: 'secret' }
+  assert.equal(apiKeyForProvider(saved, 'openai', apiBase), 'secret')
+  assert.equal(apiKeyForProvider(saved, 'bf16', 'https://api.bf16.ai'), '')
+  assert.equal(apiKeyForProvider(saved, 'custom', apiBase), '')
+  const proxy = { ...saved, apiBase: 'https://proxy.example' }
+  assert.equal(apiKeyForProvider(proxy, 'openai', apiBase), '')
+})
+
+test('custom keys stay with the same normalized base, including its path', () => {
+  const saved = { provider: 'custom', apiBase: 'https://example.com/team/', apiKey: 'secret' }
+  assert.equal(apiKeyForProvider(saved, 'custom', ' https://example.com/team '), 'secret')
+  for (const base of [
+    'https://other.example/team',
+    'https://example.com/other',
+    'http://example.com/team',
+    ''
+  ]) {
+    const key = apiKeyForProvider(saved, 'custom', base)
+    assert.equal(key, '')
+    assert.equal(getProviderHeaders('custom', key).Authorization, undefined)
+  }
 })
 
 test('a custom endpoint with a base URL is usable without an API key', () => {

@@ -314,6 +314,17 @@
         "test",
         "doc"
       ]
+    },
+    {
+      "login": "FiendSaws",
+      "name": "Fiend Saws",
+      "avatar_url": "https://avatars.githubusercontent.com/u/341297962?v=4",
+      "profile": "https://github.com/FiendSaws",
+      "contributions": [
+        "code",
+        "test",
+        "doc"
+      ]
     }
   ],
   "files": [

@@ -2,8 +2,8 @@ import { apiKeyStorage, getApiBase, getApiKey, getProviderId, hasApiAccess } fro
 import { get } from 'svelte/store'
 import type { ModelDetail } from '../../Types'
 import { getEndpointModels } from '../../ApiUtil'
-import { getProvider } from './providers'
-import { fetchProviderJson, fetchModelList, type ProviderConnection } from './discovery'
+import { getProvider, type ProviderConnection } from './providers'
+import { fetchProviderJson, fetchModelList } from './discovery'
 
 let availableModels: Record<string, boolean> | undefined
 

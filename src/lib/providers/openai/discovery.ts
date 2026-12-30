@@ -1,10 +1,4 @@
-import { getProviderHeaders, joinApiUrl, type ProviderId } from './providers.ts'
-
-export type ProviderConnection = {
-  provider: ProviderId
-  apiBase: string
-  apiKey: string
-}
+import { getProviderHeaders, joinApiUrl, type ProviderConnection } from './providers.ts'
 
 export const fetchProviderJson = async (
   { provider, apiBase, apiKey }: ProviderConnection,

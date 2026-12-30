@@ -10,7 +10,14 @@ export type ProviderId =
   | 'martllm'
   | 'atlascloud'
   | 'voight'
+  | 'bf16'
   | 'custom'
+
+export type ProviderConnection = {
+  provider: ProviderId
+  apiBase: string
+  apiKey: string
+}
 
 export type ImageProvider = {
   endpoint: string
@@ -160,6 +167,14 @@ export const providers: Provider[] = [
     apiKeyUrl: 'https://dashboard.voight.xyz/keys'
   },
   {
+    id: 'bf16',
+    name: 'BF16.ai',
+    apiBase: 'https://api.bf16.ai',
+    endpoints: openAiEndpoints,
+    documentationUrl: 'https://bf16.ai/docs',
+    apiKeyUrl: 'https://bf16.ai/docs/api-keys'
+  },
+  {
     id: 'custom',
     name: 'Custom OpenAI-compatible',
     apiBase: '',
@@ -198,17 +213,37 @@ export const normalizeApiBase = (apiBase: string): string => {
   return apiBase.trim().replace(/\/+$/, '')
 }
 
-const providerByHost = new Map(
-  providers
-    .filter(({ apiBase }) => apiBase)
-    .map(({ id, apiBase }) => [new URL(apiBase).hostname, id])
-)
+// Only reuse a key for the provider and full API base it was entered for.
+// Different paths on the same host can route to different services.
+export const apiKeyForProvider = (
+  connection: ProviderConnection,
+  provider: ProviderId,
+  apiBase: string
+): string => {
+  const base = normalizeApiBase(apiBase)
+  if (!base || connection.provider !== provider || normalizeApiBase(connection.apiBase) !== base)
+    return ''
+  return connection.apiKey
+}
 
 export const inferProviderId = (apiBase: string): ProviderId => {
   const normalized = normalizeApiBase(apiBase)
   if (!normalized) return 'openai'
   try {
-    return providerByHost.get(new URL(normalized).hostname) ?? 'custom'
+    const { hostname } = new URL(normalized)
+    if (hostname === 'api.anthropic.com') return 'anthropic'
+    if (hostname === 'api.x.ai') return 'xai'
+    if (hostname === 'generativelanguage.googleapis.com') return 'gemini'
+    if (hostname === 'api.mistral.ai') return 'mistral'
+    if (hostname === 'apipie.ai') return 'apipie'
+    if (hostname === 'openrouter.ai') return 'openrouter'
+    if (hostname === 'api.orcarouter.ai') return 'orcarouter'
+    if (hostname === 'api.martllm.com') return 'martllm'
+    if (hostname === 'api.openai.com') return 'openai'
+    if (hostname === 'api.atlascloud.ai') return 'atlascloud'
+    if (hostname === 'gateway.voight.xyz') return 'voight'
+    if (hostname === 'api.bf16.ai') return 'bf16'
+    return 'custom'
   } catch {
     return 'custom'
   }

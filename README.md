@@ -42,6 +42,7 @@ The setup screen has presets for:
 - [OrcaRouter](https://docs.orcarouter.ai/)
 - [Atlas Cloud](https://www.atlascloud.ai/docs)
 - [Voight](https://docs.voight.xyz/gateway/quickstart)
+- [BF16.ai](https://bf16.ai/docs)
 - Any custom OpenAI-compatible API
 
 Anthropic's compatibility layer is intended primarily for testing and comparison. Some OpenAI request fields are ignored or translated; see [Anthropic's compatibility documentation](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk) for the current limitations.
@@ -179,6 +180,7 @@ Install the [Tauri platform prerequisites](https://v2.tauri.app/start/prerequisi
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/raullenchai"><img src="https://avatars.githubusercontent.com/u/989846?v=4&size=100" width="100px" height="100px" alt="Raullen Chai"/><br /><sub><b>Raullen Chai</b></sub></a><br /><a href="https://github.com/Niek/chatgpt-web/commits?author=raullenchai" title="Code">💻</a> <a href="https://github.com/Niek/chatgpt-web/commits?author=raullenchai" title="Tests">⚠️</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/binyangzhu000-sudo"><img src="https://avatars.githubusercontent.com/u/224954946?v=4&size=100" width="100px" height="100px" alt="nb213"/><br /><sub><b>nb213</b></sub></a><br /><a href="https://github.com/Niek/chatgpt-web/commits?author=binyangzhu000-sudo" title="Code">💻</a> <a href="https://github.com/Niek/chatgpt-web/commits?author=binyangzhu000-sudo" title="Documentation">📖</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://seenfinity.dev"><img src="https://avatars.githubusercontent.com/u/196230607?v=4&size=100" width="100px" height="100px" alt="Seenfinity"/><br /><sub><b>Seenfinity</b></sub></a><br /><a href="https://github.com/Niek/chatgpt-web/commits?author=Seenfinity" title="Code">💻</a> <a href="https://github.com/Niek/chatgpt-web/commits?author=Seenfinity" title="Tests">⚠️</a> <a href="https://github.com/Niek/chatgpt-web/commits?author=Seenfinity" title="Documentation">📖</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/FiendSaws"><img src="https://avatars.githubusercontent.com/u/341297962?v=4&size=100" width="100px" height="100px" alt="Fiend Saws"/><br /><sub><b>Fiend Saws</b></sub></a><br /><a href="https://github.com/Niek/chatgpt-web/commits?author=FiendSaws" title="Code">💻</a> <a href="https://github.com/Niek/chatgpt-web/commits?author=FiendSaws" title="Tests">⚠️</a> <a href="https://github.com/Niek/chatgpt-web/commits?author=FiendSaws" title="Documentation">📖</a></td>
     </tr>
   </tbody>
 </table>
