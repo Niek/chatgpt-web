@@ -23,6 +23,14 @@ test('Voight is inferred only from its exact Gateway hostname', () => {
   assert.equal(inferProviderId('https://gateway.voight.xyz.example/v1'), 'custom')
 })
 
+test('BF16.ai is inferred only from its exact API hostname', () => {
+  assert.equal(inferProviderId('https://api.bf16.ai'), 'bf16')
+  assert.equal(inferProviderId('https://API.BF16.AI/v1/'), 'bf16')
+  assert.equal(inferProviderId('https://proxy.example/api.bf16.ai/v1'), 'custom')
+  assert.equal(inferProviderId('https://api.bf16.ai.example/v1'), 'custom')
+  assert.equal(inferProviderId('/api.bf16.ai/v1'), 'custom')
+})
+
 test('a custom endpoint with a base URL is usable without an API key', () => {
   assert.equal(providerRequiresApiKey('custom'), false)
   assert.equal(isProviderConfigured('custom', 'http://localhost:8000/v1', ''), true)
