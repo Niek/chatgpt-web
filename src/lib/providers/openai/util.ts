@@ -2,7 +2,7 @@ import { apiKeyStorage, getApiBase, getApiKey, getProviderId, hasApiAccess } fro
 import { get } from 'svelte/store'
 import type { ModelDetail } from '../../Types'
 import { getEndpointModels } from '../../ApiUtil'
-import { getProvider, getProviderHeaders, joinApiUrl, type ProviderId } from './providers'
+import { getProvider, getProviderHeaders, joinApiUrl, type ProviderConnection } from './providers'
 
 type ResponseModels = {
   object?: string
@@ -23,12 +23,6 @@ export const set = (opt: Record<string, any>) => {
 export const resetSupportedModels = () => {
   availableModels = undefined
   clearTimeout(_resetSupportedModelsTimer)
-}
-
-type ProviderConnection = {
-  provider: ProviderId
-  apiBase: string
-  apiKey: string
 }
 
 const fetchJson = async <T>(

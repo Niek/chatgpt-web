@@ -17,7 +17,9 @@
   import { onMount } from 'svelte'
   import { hasActiveModels } from './Models'
   import {
+    apiKeyForProvider,
     getProvider,
+    normalizeApiBase,
     providerRequiresApiKey,
     providers,
     type ProviderId
@@ -26,7 +28,11 @@
   import { dockerConfig } from './DockerConfig'
 
   let providerId: ProviderId = $state(getProviderId())
-  let apiKey = $state(getApiKey())
+  let keySource = $state({
+    provider: getProviderId(),
+    apiBase: getApiBase(),
+    apiKey: getApiKey()
+  })
   let customApiBase = $state(getProviderId() === 'custom' ? getApiBase() : '')
   let hasModels = $derived($hasApiAccess)
   let apiError = $state('')
@@ -35,6 +41,7 @@
 
   let provider = $derived(getProvider(providerId))
   let apiBase = $derived(providerId === 'custom' ? customApiBase : provider.apiBase)
+  let apiKey = $derived(apiKeyForProvider(keySource, providerId, apiBase))
 
   onMount(() => {
     if (!dockerConfig) {
@@ -80,12 +87,14 @@
 
     testing = true
     try {
-      const modelCount = await testProviderConnection({
+      const connection = {
         provider: candidateProviderId,
         apiBase: candidateBase,
         apiKey: candidateKey
-      })
+      }
+      const modelCount = await testProviderConnection(connection)
       setProviderConfig(candidateProviderId, candidateBase, candidateKey)
+      keySource = connection
       resetSupportedModels()
       $checkStateChange++
       apiSuccess = `Connected to ${candidateProvider.name} (${modelCount} model${modelCount === 1 ? '' : 's'} available).`
@@ -148,26 +157,6 @@
           </div>
         </div>
 
-        <div class="field">
-          <label class="label" for="api-key">API key</label>
-          <div class="control">
-            <input
-              id="api-key"
-              aria-label="API key"
-              type="password"
-              autocomplete="off"
-              disabled={testing}
-              class={['input', { 'is-danger': !!apiError }]}
-              bind:value={apiKey}
-              placeholder={
-                providerRequiresApiKey(providerId)
-                  ? 'Enter your API key'
-                  : 'Optional for servers without authentication'
-              }
-            />
-          </div>
-        </div>
-
         {#if providerId === 'custom'}
           <div class="field">
             <label class="label" for="api-base">API base URL</label>
@@ -179,11 +168,38 @@
                 disabled={testing}
                 class={['input', { 'is-danger': !!apiError }]}
                 bind:value={customApiBase}
+                oninput={() => {
+                  apiError = ''
+                  apiSuccess = ''
+                }}
                 placeholder="https://example.com"
               />
             </div>
           </div>
         {/if}
+
+        <div class="field">
+          <label class="label" for="api-key">API key</label>
+          <div class="control">
+            <input
+              id="api-key"
+              aria-label="API key"
+              type="password"
+              autocomplete="off"
+              disabled={testing || !normalizeApiBase(apiBase)}
+              class={['input', { 'is-danger': !!apiError }]}
+              value={apiKey}
+              oninput={(event) => {
+                keySource = { provider: providerId, apiBase, apiKey: event.currentTarget.value }
+              }}
+              placeholder={
+                providerRequiresApiKey(providerId)
+                  ? 'Enter your API key'
+                  : 'Optional for keyless servers'
+              }
+            />
+          </div>
+        </div>
 
         <div class="field">
           <div class="control">

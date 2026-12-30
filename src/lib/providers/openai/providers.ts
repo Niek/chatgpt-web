@@ -13,6 +13,12 @@ export type ProviderId =
   | 'bf16'
   | 'custom'
 
+export type ProviderConnection = {
+  provider: ProviderId
+  apiBase: string
+  apiKey: string
+}
+
 export type ImageProvider = {
   endpoint: string
   suggestedModel?: string
@@ -205,6 +211,19 @@ export const resolveImageModel = (providerId: ProviderId, configuredModel = ''):
 
 export const normalizeApiBase = (apiBase: string): string => {
   return apiBase.trim().replace(/\/+$/, '')
+}
+
+// Only reuse a key for the provider and full API base it was entered for.
+// Different paths on the same host can route to different services.
+export const apiKeyForProvider = (
+  connection: ProviderConnection,
+  provider: ProviderId,
+  apiBase: string
+): string => {
+  const base = normalizeApiBase(apiBase)
+  if (!base || connection.provider !== provider || normalizeApiBase(connection.apiBase) !== base)
+    return ''
+  return connection.apiKey
 }
 
 export const inferProviderId = (apiBase: string): ProviderId => {
