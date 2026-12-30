@@ -10,6 +10,7 @@ export type ProviderId =
   | 'martllm'
   | 'atlascloud'
   | 'voight'
+  | 'bf16'
   | 'custom'
 
 export type ImageProvider = {
@@ -160,6 +161,14 @@ export const providers: Provider[] = [
     apiKeyUrl: 'https://dashboard.voight.xyz/keys'
   },
   {
+    id: 'bf16',
+    name: 'BF16.ai',
+    apiBase: 'https://api.bf16.ai',
+    endpoints: openAiEndpoints,
+    documentationUrl: 'https://bf16.ai/docs',
+    apiKeyUrl: 'https://bf16.ai/docs/api-keys'
+  },
+  {
     id: 'custom',
     name: 'Custom OpenAI-compatible',
     apiBase: '',
@@ -213,6 +222,7 @@ export const inferProviderId = (apiBase: string): ProviderId => {
     const { hostname } = new URL(normalized)
     if (hostname === 'api.atlascloud.ai') return 'atlascloud'
     if (hostname === 'gateway.voight.xyz') return 'voight'
+    if (hostname === 'api.bf16.ai') return 'bf16'
     return 'custom'
   } catch {
     return 'custom'
