@@ -1,11 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  getProvider,
   getProviderHeaders,
   inferProviderId,
   isProviderConfigured,
-  joinApiUrl,
   providerRequiresApiKey,
   providers
 } from './providers.ts'
@@ -65,14 +63,4 @@ test('provider inference ignores hostnames in proxy paths, queries and lookalike
     assert.equal(inferProviderId(`https://proxy.example/?from=${hostname}`), 'custom')
     assert.equal(inferProviderId(`https://${hostname}.example/v1`), 'custom')
   }
-})
-
-test('Xindu uses authenticated model discovery and a single v1 path for chat', () => {
-  const { id, apiBase, apiKeyUrl, endpoints } = getProvider('xindu')
-  assert.equal(id, 'xindu')
-  assert.equal(apiKeyUrl, 'https://xindu.xyz')
-  assert.equal(isProviderConfigured(id, apiBase, ''), false)
-  assert.equal(getProviderHeaders(id, 'test-only').Authorization, 'Bearer test-only')
-  assert.equal(joinApiUrl(apiBase, endpoints.models), 'https://xindu.xyz/v1/models')
-  assert.equal(joinApiUrl(apiBase, endpoints.completions), 'https://xindu.xyz/v1/chat/completions')
 })

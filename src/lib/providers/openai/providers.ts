@@ -10,7 +10,6 @@ export type ProviderId =
   | 'martllm'
   | 'atlascloud'
   | 'voight'
-  | 'xindu'
   | 'custom'
 
 export type ImageProvider = {
@@ -159,14 +158,6 @@ export const providers: Provider[] = [
     endpoints: { ...openAiEndpoints, key: '/v1/key' },
     documentationUrl: 'https://docs.voight.xyz/gateway/quickstart',
     apiKeyUrl: 'https://dashboard.voight.xyz/keys'
-  },
-  {
-    id: 'xindu',
-    name: 'Xindu',
-    apiBase: 'https://xindu.xyz/v1',
-    endpoints: openAiEndpoints,
-    documentationUrl: 'https://xindu.xyz',
-    apiKeyUrl: 'https://xindu.xyz'
   },
   {
     id: 'custom',
