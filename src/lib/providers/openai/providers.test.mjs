@@ -2,9 +2,11 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   apiKeyForProvider,
+  getProvider,
   getProviderHeaders,
   inferProviderId,
   isProviderConfigured,
+  joinApiUrl,
   providerRequiresApiKey,
   providers
 } from './providers.ts'
@@ -30,6 +32,19 @@ test('BF16.ai is inferred only from its exact API hostname', () => {
   assert.equal(inferProviderId('https://proxy.example/api.bf16.ai/v1'), 'custom')
   assert.equal(inferProviderId('https://api.bf16.ai.example/v1'), 'custom')
   assert.equal(inferProviderId('/api.bf16.ai/v1'), 'custom')
+})
+
+test('Xindu uses its own key and one v1 prefix for discovery and chat', () => {
+  const { id, apiBase, apiKeyUrl, endpoints } = getProvider('xindu')
+  assert.equal(id, 'xindu')
+  assert.equal(apiKeyUrl, 'https://xindu.xyz')
+  assert.equal(inferProviderId('https://XINDU.xyz/v1/'), id)
+  assert.equal(inferProviderId('https://proxy.example/xindu.xyz/v1'), 'custom')
+  assert.equal(inferProviderId('https://xindu.xyz.example/v1'), 'custom')
+  assert.equal(apiKeyForProvider({ provider: 'openai', apiBase, apiKey: 'other' }, id, apiBase), '')
+  assert.equal(getProviderHeaders(id, 'test-only').Authorization, 'Bearer test-only')
+  assert.equal(joinApiUrl(apiBase, endpoints.models), 'https://xindu.xyz/v1/models')
+  assert.equal(joinApiUrl(apiBase, endpoints.completions), 'https://xindu.xyz/v1/chat/completions')
 })
 
 test('a saved key is scoped to both the provider and its configured base', () => {

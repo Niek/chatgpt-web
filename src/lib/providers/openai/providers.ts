@@ -11,6 +11,7 @@ export type ProviderId =
   | 'atlascloud'
   | 'voight'
   | 'bf16'
+  | 'xindu'
   | 'custom'
 
 export type ProviderConnection = {
@@ -175,6 +176,16 @@ export const providers: Provider[] = [
     apiKeyUrl: 'https://bf16.ai/docs/api-keys'
   },
   {
+    id: 'xindu',
+    name: 'Xindu',
+    apiBase: 'https://xindu.xyz/v1',
+    endpoints: openAiEndpoints,
+    documentationUrl: 'https://xindu.xyz',
+    apiKeyUrl: 'https://xindu.xyz',
+    compatibilityNotice:
+      'Model discovery and chat are currently blocked on niek.github.io by the provider’s cross-origin policy.'
+  },
+  {
     id: 'custom',
     name: 'Custom OpenAI-compatible',
     apiBase: '',
@@ -242,6 +253,7 @@ export const inferProviderId = (apiBase: string): ProviderId => {
     if (hostname === 'api.atlascloud.ai') return 'atlascloud'
     if (hostname === 'gateway.voight.xyz') return 'voight'
     if (hostname === 'api.bf16.ai') return 'bf16'
+    if (hostname === 'xindu.xyz') return 'xindu'
     return 'custom'
   } catch {
     return 'custom'
