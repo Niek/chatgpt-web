@@ -87,3 +87,14 @@ test('auth headers are sent when a key is set', () => {
   assert.equal(anthropic.Authorization, 'Bearer secret')
   assert.equal(anthropic['x-api-key'], 'secret')
 })
+
+test('provider inference ignores hostnames in proxy paths, queries and lookalike hosts', () => {
+  assert.equal(inferProviderId(''), 'openai')
+  for (const { id, apiBase } of providers.filter((provider) => provider.apiBase)) {
+    const { hostname } = new URL(apiBase)
+    assert.equal(inferProviderId(apiBase.toUpperCase() + '/'), id)
+    assert.equal(inferProviderId(`https://proxy.example/${hostname}/v1`), 'custom')
+    assert.equal(inferProviderId(`https://proxy.example/?from=${hostname}`), 'custom')
+    assert.equal(inferProviderId(`https://${hostname}.example/v1`), 'custom')
+  }
+})

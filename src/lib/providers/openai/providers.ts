@@ -227,18 +227,19 @@ export const apiKeyForProvider = (
 }
 
 export const inferProviderId = (apiBase: string): ProviderId => {
-  const normalized = normalizeApiBase(apiBase).toLowerCase()
-  if (normalized.includes('api.anthropic.com')) return 'anthropic'
-  if (normalized.includes('api.x.ai')) return 'xai'
-  if (normalized.includes('generativelanguage.googleapis.com')) return 'gemini'
-  if (normalized.includes('api.mistral.ai')) return 'mistral'
-  if (normalized.includes('apipie.ai')) return 'apipie'
-  if (normalized.includes('openrouter.ai')) return 'openrouter'
-  if (normalized.includes('api.orcarouter.ai')) return 'orcarouter'
-  if (normalized.includes('api.martllm.com')) return 'martllm'
-  if (!normalized || normalized.includes('api.openai.com')) return 'openai'
+  const normalized = normalizeApiBase(apiBase)
+  if (!normalized) return 'openai'
   try {
     const { hostname } = new URL(normalized)
+    if (hostname === 'api.anthropic.com') return 'anthropic'
+    if (hostname === 'api.x.ai') return 'xai'
+    if (hostname === 'generativelanguage.googleapis.com') return 'gemini'
+    if (hostname === 'api.mistral.ai') return 'mistral'
+    if (hostname === 'apipie.ai') return 'apipie'
+    if (hostname === 'openrouter.ai') return 'openrouter'
+    if (hostname === 'api.orcarouter.ai') return 'orcarouter'
+    if (hostname === 'api.martllm.com') return 'martllm'
+    if (hostname === 'api.openai.com') return 'openai'
     if (hostname === 'api.atlascloud.ai') return 'atlascloud'
     if (hostname === 'gateway.voight.xyz') return 'voight'
     if (hostname === 'api.bf16.ai') return 'bf16'
