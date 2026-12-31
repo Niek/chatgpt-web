@@ -2,14 +2,8 @@ import { apiKeyStorage, getApiBase, getApiKey, getProviderId, hasApiAccess } fro
 import { get } from 'svelte/store'
 import type { ModelDetail } from '../../Types'
 import { getEndpointModels } from '../../ApiUtil'
-import { getProviderHeaders, joinApiUrl, type ProviderId } from './providers'
-
-type ResponseModels = {
-  object?: string
-  data: {
-    id: string
-  }[]
-}
+import { getProvider, type ProviderConnection } from './providers'
+import { fetchProviderJson, fetchModelList } from './discovery'
 
 let availableModels: Record<string, boolean> | undefined
 
@@ -25,49 +19,26 @@ export const resetSupportedModels = () => {
   clearTimeout(_resetSupportedModelsTimer)
 }
 
-type ProviderConnection = {
-  provider: ProviderId
-  apiBase: string
-  apiKey: string
-}
-
-const fetchModels = async ({
-  provider,
-  apiBase,
-  apiKey
-}: ProviderConnection): Promise<ResponseModels> => {
-  const response = await fetch(joinApiUrl(apiBase, getEndpointModels(provider, apiBase)), {
-    method: 'GET',
-    headers: getProviderHeaders(provider, apiKey)
-  })
-  const result = (await response.json().catch(() => ({}))) as ResponseModels & {
-    error?: { message?: string }
-  }
-  if (!response.ok) {
-    const detail = result.error?.message || response.statusText || 'Unknown error'
-    throw new Error(`${response.status} ${detail}`)
-  }
-  if (!Array.isArray(result.data)) {
-    throw new Error('The provider returned an invalid models response.')
-  }
-  return result
-}
+const fetchModels = (connection: ProviderConnection) =>
+  fetchModelList(connection, getEndpointModels(connection.provider, connection.apiBase))
 
 export const testProviderConnection = async (connection: ProviderConnection): Promise<number> => {
-  const result = await fetchModels(connection)
-  return result.data.length
+  const keyEndpoint = getProvider(connection.provider).endpoints.key
+  if (keyEndpoint) await fetchProviderJson(connection, keyEndpoint)
+  const models = await fetchModels(connection)
+  return models.length
 }
 
 export const getSupportedModels = async (): Promise<Record<string, boolean>> => {
   if (availableModels) return availableModels
   if (!get(hasApiAccess)) return {}
   try {
-    const result = await fetchModels({
+    const models = await fetchModels({
       provider: getProviderId(),
       apiBase: getApiBase(),
       apiKey: getApiKey()
     })
-    availableModels = result.data.reduce(
+    availableModels = models.reduce(
       (a, v) => {
         a[v.id] = true
         return a

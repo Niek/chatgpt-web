@@ -303,6 +303,38 @@
         "code",
         "doc"
       ]
+    },
+    {
+      "login": "Seenfinity",
+      "name": "Seenfinity",
+      "avatar_url": "https://avatars.githubusercontent.com/u/196230607?v=4",
+      "profile": "https://seenfinity.dev",
+      "contributions": [
+        "code",
+        "test",
+        "doc"
+      ]
+    },
+    {
+      "login": "FiendSaws",
+      "name": "Fiend Saws",
+      "avatar_url": "https://avatars.githubusercontent.com/u/341297962?v=4",
+      "profile": "https://github.com/FiendSaws",
+      "contributions": [
+        "code",
+        "test",
+        "doc"
+      ]
+    },
+    {
+      "login": "honqusafu-eng",
+      "name": "honqusafu-eng",
+      "avatar_url": "https://avatars.githubusercontent.com/u/333353555?v=4",
+      "profile": "https://github.com/honqusafu-eng",
+      "contributions": [
+        "code",
+        "test"
+      ]
     }
   ],
   "files": [

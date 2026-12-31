@@ -45,7 +45,7 @@
     "svelte": "^5.63.0",
     "svelte-check": "^4.8.2",
     "svelte-fa": "^4.0.4",
-    "svelte-highlight": "7.28.1",
+    "svelte-highlight": "8.0.1",
     "svelte-local-storage-store": "^0.6.4",
     "svelte-spa-router": "^5.1.1",
     "svelte-use-click-outside": "^1.1.0",

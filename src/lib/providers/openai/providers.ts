@@ -9,8 +9,16 @@ export type ProviderId =
   | 'orcarouter'
   | 'martllm'
   | 'atlascloud'
+  | 'voight'
+  | 'bf16'
   | 'gutsverse'
   | 'custom'
+
+export type ProviderConnection = {
+  provider: ProviderId
+  apiBase: string
+  apiKey: string
+}
 
 export type ImageProvider = {
   endpoint: string
@@ -26,6 +34,8 @@ export type Provider = {
     completions: string
     models: string
     embeddings: string
+    // For providers with a public model list: rejects an invalid API key.
+    key?: string
   }
   image?: ImageProvider
   documentationUrl: string
@@ -150,10 +160,26 @@ export const providers: Provider[] = [
     apiKeyUrl: 'https://console.atlascloud.ai/api-keys'
   },
   {
+    id: 'voight',
+    name: 'Voight',
+    apiBase: 'https://gateway.voight.xyz',
+    endpoints: { ...openAiEndpoints, key: '/v1/key' },
+    documentationUrl: 'https://docs.voight.xyz/gateway/quickstart',
+    apiKeyUrl: 'https://dashboard.voight.xyz/keys'
+  },
+  {
+    id: 'bf16',
+    name: 'BF16.ai',
+    apiBase: 'https://api.bf16.ai',
+    endpoints: openAiEndpoints,
+    documentationUrl: 'https://bf16.ai/docs',
+    apiKeyUrl: 'https://bf16.ai/docs/api-keys'
+  },
+  {
     id: 'gutsverse',
     name: 'Guts Verse',
     apiBase: 'https://api.gutsverse.com',
-    endpoints: openAiEndpoints,
+    endpoints: { ...openAiEndpoints, key: '/v1/key' },
     documentationUrl: 'https://gutsverse.com/docs',
     apiKeyUrl: 'https://gutsverse.com/console'
   },
@@ -196,20 +222,36 @@ export const normalizeApiBase = (apiBase: string): string => {
   return apiBase.trim().replace(/\/+$/, '')
 }
 
+// Only reuse a key for the provider and full API base it was entered for.
+// Different paths on the same host can route to different services.
+export const apiKeyForProvider = (
+  connection: ProviderConnection,
+  provider: ProviderId,
+  apiBase: string
+): string => {
+  const base = normalizeApiBase(apiBase)
+  if (!base || connection.provider !== provider || normalizeApiBase(connection.apiBase) !== base)
+    return ''
+  return connection.apiKey
+}
+
 export const inferProviderId = (apiBase: string): ProviderId => {
-  const normalized = normalizeApiBase(apiBase).toLowerCase()
-  if (normalized.includes('api.anthropic.com')) return 'anthropic'
-  if (normalized.includes('api.x.ai')) return 'xai'
-  if (normalized.includes('generativelanguage.googleapis.com')) return 'gemini'
-  if (normalized.includes('api.mistral.ai')) return 'mistral'
-  if (normalized.includes('apipie.ai')) return 'apipie'
-  if (normalized.includes('openrouter.ai')) return 'openrouter'
-  if (normalized.includes('api.orcarouter.ai')) return 'orcarouter'
-  if (normalized.includes('api.martllm.com')) return 'martllm'
-  if (!normalized || normalized.includes('api.openai.com')) return 'openai'
+  const normalized = normalizeApiBase(apiBase)
+  if (!normalized) return 'openai'
   try {
     const { hostname } = new URL(normalized)
+    if (hostname === 'api.anthropic.com') return 'anthropic'
+    if (hostname === 'api.x.ai') return 'xai'
+    if (hostname === 'generativelanguage.googleapis.com') return 'gemini'
+    if (hostname === 'api.mistral.ai') return 'mistral'
+    if (hostname === 'apipie.ai') return 'apipie'
+    if (hostname === 'openrouter.ai') return 'openrouter'
+    if (hostname === 'api.orcarouter.ai') return 'orcarouter'
+    if (hostname === 'api.martllm.com') return 'martllm'
+    if (hostname === 'api.openai.com') return 'openai'
     if (hostname === 'api.atlascloud.ai') return 'atlascloud'
+    if (hostname === 'gateway.voight.xyz') return 'voight'
+    if (hostname === 'api.bf16.ai') return 'bf16'
     if (hostname === 'api.gutsverse.com') return 'gutsverse'
     return 'custom'
   } catch {
