@@ -11,6 +11,7 @@ export type ProviderId =
   | 'atlascloud'
   | 'voight'
   | 'bf16'
+  | 'wafer'
   | 'custom'
 
 export type ProviderConnection = {
@@ -175,6 +176,14 @@ export const providers: Provider[] = [
     apiKeyUrl: 'https://bf16.ai/docs/api-keys'
   },
   {
+    id: 'wafer',
+    name: 'Wafer',
+    apiBase: 'https://pass.wafer.ai',
+    endpoints: openAiEndpoints,
+    documentationUrl: 'https://docs.wafer.ai/serverless',
+    apiKeyUrl: 'https://app.wafer.ai'
+  },
+  {
     id: 'custom',
     name: 'Custom OpenAI-compatible',
     apiBase: '',
@@ -243,6 +252,7 @@ export const inferProviderId = (apiBase: string): ProviderId => {
     if (hostname === 'api.atlascloud.ai') return 'atlascloud'
     if (hostname === 'gateway.voight.xyz') return 'voight'
     if (hostname === 'api.bf16.ai') return 'bf16'
+    if (hostname === 'pass.wafer.ai') return 'wafer'
     return 'custom'
   } catch {
     return 'custom'

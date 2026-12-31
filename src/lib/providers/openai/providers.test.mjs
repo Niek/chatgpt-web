@@ -32,6 +32,14 @@ test('BF16.ai is inferred only from its exact API hostname', () => {
   assert.equal(inferProviderId('/api.bf16.ai/v1'), 'custom')
 })
 
+test('Wafer is inferred only from its exact API hostname', () => {
+  assert.equal(inferProviderId('https://pass.wafer.ai'), 'wafer')
+  assert.equal(inferProviderId('https://PASS.WAFER.AI/v1/'), 'wafer')
+  assert.equal(inferProviderId('https://proxy.example/pass.wafer.ai/v1'), 'custom')
+  assert.equal(inferProviderId('https://pass.wafer.ai.example/v1'), 'custom')
+  assert.equal(inferProviderId('/pass.wafer.ai/v1'), 'custom')
+})
+
 test('a saved key is scoped to both the provider and its configured base', () => {
   const apiBase = 'https://api.openai.com'
   const saved = { provider: 'openai', apiBase, apiKey: 'secret' }
