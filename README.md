@@ -44,6 +44,7 @@ The setup screen has presets for:
 - [Voight](https://docs.voight.xyz/gateway/quickstart)
 - [BF16.ai](https://bf16.ai/docs)
 - [Guts Verse](https://gutsverse.com/docs)
+- [Wafer](https://docs.wafer.ai/serverless)
 - Any custom OpenAI-compatible API
 
 Anthropic's compatibility layer is intended primarily for testing and comparison. Some OpenAI request fields are ignored or translated; see [Anthropic's compatibility documentation](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk) for the current limitations.
