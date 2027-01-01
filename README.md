@@ -39,6 +39,7 @@ The setup screen has presets for:
 - [APIpie](https://apipie.ai/)
 - [OpenRouter](https://openrouter.ai/docs/quickstart)
 - [MartLLM](https://martllm.com/)
+- [Infron](https://infron.ai/docs/frameworks-and-integrations/openai-sdk)
 - [OrcaRouter](https://docs.orcarouter.ai/)
 - [Atlas Cloud](https://www.atlascloud.ai/docs)
 - [Voight](https://docs.voight.xyz/gateway/quickstart)

@@ -8,6 +8,7 @@ export type ProviderId =
   | 'openrouter'
   | 'orcarouter'
   | 'martllm'
+  | 'infron'
   | 'atlascloud'
   | 'voight'
   | 'bf16'
@@ -151,6 +152,16 @@ export const providers: Provider[] = [
     apiKeyUrl: 'https://martllm.com/dashboard/keys'
   },
   {
+    id: 'infron',
+    name: 'Infron',
+    apiBase: 'https://llm.onerouter.pro',
+    endpoints: openAiEndpoints,
+    documentationUrl: 'https://infron.ai/docs/frameworks-and-integrations/openai-sdk',
+    apiKeyUrl: 'https://infron.ai/dashboard/apiKeys',
+    compatibilityNotice:
+      'Infron publishes a public model list. Loading it does not verify your key or access to a particular model.'
+  },
+  {
     id: 'atlascloud',
     name: 'Atlas Cloud',
     apiBase: 'https://api.atlascloud.ai',
@@ -239,6 +250,7 @@ export const inferProviderId = (apiBase: string): ProviderId => {
     if (hostname === 'openrouter.ai') return 'openrouter'
     if (hostname === 'api.orcarouter.ai') return 'orcarouter'
     if (hostname === 'api.martllm.com') return 'martllm'
+    if (hostname === 'llm.onerouter.pro') return 'infron'
     if (hostname === 'api.openai.com') return 'openai'
     if (hostname === 'api.atlascloud.ai') return 'atlascloud'
     if (hostname === 'gateway.voight.xyz') return 'voight'
