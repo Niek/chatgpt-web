@@ -11,6 +11,7 @@ export type ProviderId =
   | 'atlascloud'
   | 'voight'
   | 'bf16'
+  | 'gutsverse'
   | 'custom'
 
 export type ProviderConnection = {
@@ -175,6 +176,14 @@ export const providers: Provider[] = [
     apiKeyUrl: 'https://bf16.ai/docs/api-keys'
   },
   {
+    id: 'gutsverse',
+    name: 'Guts Verse',
+    apiBase: 'https://api.gutsverse.com',
+    endpoints: { ...openAiEndpoints, key: '/v1/key' },
+    documentationUrl: 'https://gutsverse.com/docs',
+    apiKeyUrl: 'https://gutsverse.com/console'
+  },
+  {
     id: 'custom',
     name: 'Custom OpenAI-compatible',
     apiBase: '',
@@ -243,6 +252,7 @@ export const inferProviderId = (apiBase: string): ProviderId => {
     if (hostname === 'api.atlascloud.ai') return 'atlascloud'
     if (hostname === 'gateway.voight.xyz') return 'voight'
     if (hostname === 'api.bf16.ai') return 'bf16'
+    if (hostname === 'api.gutsverse.com') return 'gutsverse'
     return 'custom'
   } catch {
     return 'custom'

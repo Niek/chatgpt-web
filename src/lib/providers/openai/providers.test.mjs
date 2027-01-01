@@ -57,6 +57,13 @@ test('custom keys stay with the same normalized base, including its path', () =>
   }
 })
 
+test('Guts Verse is inferred only from its exact API hostname', () => {
+  assert.equal(inferProviderId('https://api.gutsverse.com'), 'gutsverse')
+  assert.equal(inferProviderId('https://API.GUTSVERSE.COM/v1/'), 'gutsverse')
+  assert.equal(inferProviderId('https://proxy.example/api.gutsverse.com/v1'), 'custom')
+  assert.equal(inferProviderId('https://api.gutsverse.com.example/v1'), 'custom')
+})
+
 test('a custom endpoint with a base URL is usable without an API key', () => {
   assert.equal(providerRequiresApiKey('custom'), false)
   assert.equal(isProviderConfigured('custom', 'http://localhost:8000/v1', ''), true)
