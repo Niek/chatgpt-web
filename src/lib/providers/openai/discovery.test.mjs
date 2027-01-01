@@ -6,6 +6,32 @@ import { getProvider } from './providers.ts'
 const { id: provider, apiBase, endpoints } = getProvider('voight')
 const connection = { provider, apiBase, apiKey: 'test-only' }
 
+test('Infron keeps qualified chat IDs and rejects a failed catalog', async (t) => {
+  const infron = getProvider('infron')
+  const config = { provider: infron.id, apiBase: infron.apiBase, apiKey: 'fixture' }
+  const chat = {
+    id: 'openai/gpt-4o-mini',
+    category_type: 'LLM',
+    supported_endpoint_types: ['openai']
+  }
+  const data = [
+    chat,
+    { ...chat, id: 'image', category_type: 'Text to Image' },
+    { ...chat, id: 'preview', is_display_only: true },
+    { ...chat, id: 'legacy', deprecated: true },
+    { ...chat, id: 'responses', supported_endpoint_types: ['openai-response'] }
+  ]
+  let success = true
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, 'https://llm.onerouter.pro/v1/models')
+    assert.equal(options.headers.Authorization, 'Bearer fixture')
+    return Response.json({ success, data })
+  })
+  assert.deepEqual(await fetchModelList(config, infron.endpoints.models), [chat])
+  success = false
+  await assert.rejects(fetchModelList(config, infron.endpoints.models), /Infron/)
+})
+
 test('a successful HTTP status does not override a key or catalog error', async (t) => {
   t.mock.method(globalThis, 'fetch', async () =>
     Response.json({ error: { message: connection.apiKey }, data: [{ id: 'partial' }] })

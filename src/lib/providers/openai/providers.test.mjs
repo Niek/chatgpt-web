@@ -9,6 +9,12 @@ import {
   providers
 } from './providers.ts'
 
+test('Infron is inferred from the exact gateway hostname only', () => {
+  assert.equal(inferProviderId('https://llm.onerouter.pro/v1/'), 'infron')
+  assert.equal(inferProviderId('https://llm.onerouter.pro.example'), 'custom')
+  assert.equal(inferProviderId('https://example.org/llm.onerouter.pro'), 'custom')
+})
+
 test('Atlas Cloud is inferred only from its exact API hostname', () => {
   assert.equal(inferProviderId('https://api.atlascloud.ai'), 'atlascloud')
   assert.equal(inferProviderId('https://API.ATLASCLOUD.AI/v1/'), 'atlascloud')
