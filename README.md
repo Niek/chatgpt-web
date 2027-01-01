@@ -43,6 +43,7 @@ The setup screen has presets for:
 - [Atlas Cloud](https://www.atlascloud.ai/docs)
 - [Voight](https://docs.voight.xyz/gateway/quickstart)
 - [BF16.ai](https://bf16.ai/docs)
+- [Guts Verse](https://gutsverse.com/docs)
 - [Wafer](https://docs.wafer.ai/serverless)
 - Any custom OpenAI-compatible API
 
