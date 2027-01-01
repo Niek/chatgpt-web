@@ -346,6 +346,17 @@
         "test",
         "doc"
       ]
+    },
+    {
+      "login": "technoabsurdist",
+      "name": "emilio andere",
+      "avatar_url": "https://avatars.githubusercontent.com/u/92827957?v=4",
+      "profile": "https://github.com/technoabsurdist",
+      "contributions": [
+        "code",
+        "test",
+        "doc"
+      ]
     }
   ],
   "files": [
