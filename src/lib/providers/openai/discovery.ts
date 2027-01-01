@@ -1,11 +1,20 @@
 import { getProviderHeaders, joinApiUrl, type ProviderConnection } from './providers.ts'
 
+type CatalogModel = { id: string; supports_streaming?: boolean }
+
+export const indexModels = (models: CatalogModel[]) =>
+  Object.fromEntries(
+    models.map((model) => [model.id, { supportsStreaming: model.supports_streaming !== false }])
+  )
+
 export const fetchProviderJson = async (
   { provider, apiBase, apiKey }: ProviderConnection,
-  endpoint: string
+  endpoint: string,
+  signal?: AbortSignal
 ) => {
   const response = await fetch(joinApiUrl(apiBase, endpoint), {
     method: 'GET',
+    signal,
     headers: getProviderHeaders(provider, apiKey)
   })
   if (!response.ok) throw new Error(`${response.status} ${response.statusText || 'Request failed'}`)
@@ -20,9 +29,10 @@ export const fetchProviderJson = async (
 
 export const fetchModelList = async (
   connection: ProviderConnection,
-  endpoint: string
-): Promise<{ id: string }[]> => {
-  const result = await fetchProviderJson(connection, endpoint)
+  endpoint: string,
+  signal?: AbortSignal
+): Promise<CatalogModel[]> => {
+  const result = await fetchProviderJson(connection, endpoint, signal)
   const models = result?.data
   if (!Array.isArray(models) || models.some((m) => typeof m?.id !== 'string' || !m.id.trim())) {
     throw new Error('The provider returned an invalid models response.')
