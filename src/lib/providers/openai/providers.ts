@@ -14,6 +14,7 @@ export type ProviderId =
   | 'bf16'
   | 'gutsverse'
   | 'wafer'
+  | 'quicksilverpro'
   | 'custom'
 
 export type ProviderConnection = {
@@ -204,6 +205,14 @@ export const providers: Provider[] = [
     apiKeyUrl: 'https://app.wafer.ai'
   },
   {
+    id: 'quicksilverpro',
+    name: 'QuickSilver Pro',
+    apiBase: 'https://api.quicksilverpro.io',
+    endpoints: openAiEndpoints,
+    documentationUrl: 'https://quicksilverpro.io/docs/',
+    apiKeyUrl: 'https://quicksilverpro.io/dashboard/'
+  },
+  {
     id: 'custom',
     name: 'Custom OpenAI-compatible',
     apiBase: '',
@@ -275,6 +284,7 @@ export const inferProviderId = (apiBase: string): ProviderId => {
     if (hostname === 'api.bf16.ai') return 'bf16'
     if (hostname === 'api.gutsverse.com') return 'gutsverse'
     if (hostname === 'pass.wafer.ai') return 'wafer'
+    if (hostname === 'api.quicksilverpro.io') return 'quicksilverpro'
     return 'custom'
   } catch {
     return 'custom'

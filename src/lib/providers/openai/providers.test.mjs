@@ -46,6 +46,14 @@ test('Wafer is inferred only from its exact API hostname', () => {
   assert.equal(inferProviderId('/pass.wafer.ai/v1'), 'custom')
 })
 
+test('QuickSilver Pro is inferred only from its exact API hostname', () => {
+  assert.equal(inferProviderId('https://api.quicksilverpro.io'), 'quicksilverpro')
+  assert.equal(inferProviderId('https://API.QUICKSILVERPRO.IO/v1/'), 'quicksilverpro')
+  assert.equal(inferProviderId('https://proxy.example/api.quicksilverpro.io/v1'), 'custom')
+  assert.equal(inferProviderId('https://api.quicksilverpro.io.example/v1'), 'custom')
+  assert.equal(inferProviderId('/api.quicksilverpro.io/v1'), 'custom')
+})
+
 test('a saved key is scoped to both the provider and its configured base', () => {
   const apiBase = 'https://api.openai.com'
   const saved = { provider: 'openai', apiBase, apiKey: 'secret' }
