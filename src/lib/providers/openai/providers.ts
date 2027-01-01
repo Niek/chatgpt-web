@@ -11,6 +11,7 @@ export type ProviderId =
   | 'atlascloud'
   | 'voight'
   | 'bf16'
+  | 'quicksilverpro'
   | 'custom'
 
 export type ProviderConnection = {
@@ -175,6 +176,14 @@ export const providers: Provider[] = [
     apiKeyUrl: 'https://bf16.ai/docs/api-keys'
   },
   {
+    id: 'quicksilverpro',
+    name: 'QuickSilver Pro',
+    apiBase: 'https://api.quicksilverpro.io',
+    endpoints: openAiEndpoints,
+    documentationUrl: 'https://quicksilverpro.io/docs/',
+    apiKeyUrl: 'https://quicksilverpro.io/dashboard/'
+  },
+  {
     id: 'custom',
     name: 'Custom OpenAI-compatible',
     apiBase: '',
@@ -243,6 +252,7 @@ export const inferProviderId = (apiBase: string): ProviderId => {
     if (hostname === 'api.atlascloud.ai') return 'atlascloud'
     if (hostname === 'gateway.voight.xyz') return 'voight'
     if (hostname === 'api.bf16.ai') return 'bf16'
+    if (hostname === 'api.quicksilverpro.io') return 'quicksilverpro'
     return 'custom'
   } catch {
     return 'custom'
