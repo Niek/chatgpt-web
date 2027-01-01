@@ -38,6 +38,45 @@ test('Infron keeps qualified chat IDs and rejects a failed catalog', async (t) =
   await assert.rejects(fetchModelList(config, infron.endpoints.models), /Infron/)
 })
 
+test('discovery checks advertised chat routes across providers', async (t) => {
+  const cases = [
+    ['quicksilverpro', 'supported_apis', ['responses', 'chat.completions'], ['images.generations']],
+    ['orcarouter', 'supported_endpoint_types', ['anthropic', 'openai'], ['openai-response']],
+    ['openrouter', 'endpoints', ['/api/v1/chat/completions'], ['/api/v1/batches']],
+    ['martllm', 'endpoints', ['/v1/chat/completions'], ['/v1/embeddings']],
+    ['mistral', 'capabilities', { chat_completion: true }, { chat_completion: false }],
+    ['custom', 'supported_apis', ['chat.completions'], ['systemone']]
+  ]
+  let data
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ data }))
+  for (const [provider, field, supported, unsupported] of cases) {
+    const { apiBase, endpoints } = getProvider(provider)
+    const chat = { id: 'vendor/chat', [field]: supported, supports_streaming: false }
+    const unknown = { id: 'vendor/unknown' }
+    data = [chat, { id: 'vendor/other', [field]: unsupported }, unknown]
+    const config = { provider, apiBase: apiBase || 'https://example.com', apiKey: 'fixture' }
+    assert.deepEqual(await fetchModelList(config, endpoints.models), [chat, unknown], provider)
+  }
+})
+
+test('discovery requires text output when specified and keeps ambiguous metadata', async (t) => {
+  const keep = [
+    { id: 'image-input', input_modalities: ['image'], output_modalities: ['Text'] },
+    { id: 'mixed', architecture: { output_modalities: ['image', 'text'] } },
+    { id: 'unknown', architecture: { output_modalities: null }, endpoints: [] },
+    { id: 'malformed', supported_apis: 'chat.completions', output_modalities: [null] },
+    { id: 'custom', endpoints: [{ url: '/v1/chat/completions' }] }
+  ]
+  const data = [
+    ...keep,
+    { id: 'image-only', architecture: { output_modalities: ['image'] } },
+    { id: 'audio-only', output_modalities: ['audio'] },
+    { id: 'batch-only', output_modalities: ['text'], endpoints: ['/api/v1/batches'] }
+  ]
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ data }))
+  assert.deepEqual(await fetchModelList(connection, endpoints.models), keep)
+})
+
 test('only an explicit false disables streaming for the exact catalog ID', () => {
   const catalog = indexModels([
     { id: 'a/model', supports_streaming: false },
