@@ -43,6 +43,8 @@ The setup screen has presets for:
 - [Atlas Cloud](https://www.atlascloud.ai/docs)
 - [Voight](https://docs.voight.xyz/gateway/quickstart)
 - [BF16.ai](https://bf16.ai/docs)
+- [Guts Verse](https://gutsverse.com/docs)
+- [Wafer](https://docs.wafer.ai/serverless)
 - [QuickSilver Pro](https://quicksilverpro.io/docs/)
 - Any custom OpenAI-compatible API
 
@@ -183,6 +185,9 @@ Install the [Tauri platform prerequisites](https://v2.tauri.app/start/prerequisi
       <td align="center" valign="top" width="14.28%"><a href="https://seenfinity.dev"><img src="https://avatars.githubusercontent.com/u/196230607?v=4&size=100" width="100px" height="100px" alt="Seenfinity"/><br /><sub><b>Seenfinity</b></sub></a><br /><a href="https://github.com/Niek/chatgpt-web/commits?author=Seenfinity" title="Code">💻</a> <a href="https://github.com/Niek/chatgpt-web/commits?author=Seenfinity" title="Tests">⚠️</a> <a href="https://github.com/Niek/chatgpt-web/commits?author=Seenfinity" title="Documentation">📖</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/FiendSaws"><img src="https://avatars.githubusercontent.com/u/341297962?v=4&size=100" width="100px" height="100px" alt="Fiend Saws"/><br /><sub><b>Fiend Saws</b></sub></a><br /><a href="https://github.com/Niek/chatgpt-web/commits?author=FiendSaws" title="Code">💻</a> <a href="https://github.com/Niek/chatgpt-web/commits?author=FiendSaws" title="Tests">⚠️</a> <a href="https://github.com/Niek/chatgpt-web/commits?author=FiendSaws" title="Documentation">📖</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/honqusafu-eng"><img src="https://avatars.githubusercontent.com/u/333353555?v=4&size=100" width="100px" height="100px" alt="honqusafu-eng"/><br /><sub><b>honqusafu-eng</b></sub></a><br /><a href="https://github.com/Niek/chatgpt-web/commits?author=honqusafu-eng" title="Code">💻</a> <a href="https://github.com/Niek/chatgpt-web/commits?author=honqusafu-eng" title="Tests">⚠️</a></td>
+    </tr>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="http://gutsverse.com"><img src="https://avatars.githubusercontent.com/u/205661157?v=4&size=100" width="100px" height="100px" alt="Muhammad Muqorrobin Al Anshori"/><br /><sub><b>Muhammad Muqorrobin Al Anshori</b></sub></a><br /><a href="https://github.com/Niek/chatgpt-web/commits?author=bynguts" title="Code">💻</a> <a href="https://github.com/Niek/chatgpt-web/commits?author=bynguts" title="Tests">⚠️</a> <a href="https://github.com/Niek/chatgpt-web/commits?author=bynguts" title="Documentation">📖</a></td>
     </tr>
   </tbody>
 </table>
