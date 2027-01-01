@@ -15,6 +15,7 @@ export type ProviderId =
   | 'gutsverse'
   | 'wafer'
   | 'quicksilverpro'
+  | 'atmorouter'
   | 'custom'
 
 export type ProviderConnection = {
@@ -213,6 +214,14 @@ export const providers: Provider[] = [
     apiKeyUrl: 'https://quicksilverpro.io/dashboard/'
   },
   {
+    id: 'atmorouter',
+    name: 'AtmoRouter',
+    apiBase: 'https://atmorouter.dev',
+    endpoints: openAiEndpoints,
+    documentationUrl: 'https://atmorouter.dev/docs',
+    apiKeyUrl: 'https://atmorouter.dev/dashboard/keys'
+  },
+  {
     id: 'custom',
     name: 'Custom OpenAI-compatible',
     apiBase: '',
@@ -285,6 +294,7 @@ export const inferProviderId = (apiBase: string): ProviderId => {
     if (hostname === 'api.gutsverse.com') return 'gutsverse'
     if (hostname === 'pass.wafer.ai') return 'wafer'
     if (hostname === 'api.quicksilverpro.io') return 'quicksilverpro'
+    if (hostname === 'atmorouter.dev') return 'atmorouter'
     return 'custom'
   } catch {
     return 'custom'
