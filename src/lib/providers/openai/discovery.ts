@@ -39,5 +39,11 @@ export const fetchModelList = async (
         model.supported_endpoint_types.includes('openai')
     )
   }
+  if (connection.provider === 'quicksilverpro') {
+    return models.filter(
+      (model) =>
+        Array.isArray(model.supported_apis) && model.supported_apis.includes('chat.completions')
+    )
+  }
   return models
 }

@@ -32,6 +32,23 @@ test('Infron keeps qualified chat IDs and rejects a failed catalog', async (t) =
   await assert.rejects(fetchModelList(config, infron.endpoints.models), /Infron/)
 })
 
+test('QuickSilver Pro filters by chat.completions support without affecting custom endpoints', async (t) => {
+  const { id, apiBase, endpoints } = getProvider('quicksilverpro')
+  const config = { provider: id, apiBase, apiKey: 'fixture' }
+  const chat = { id: 'qwen4-35b-a3b', supported_apis: ['responses', 'chat.completions'] }
+  const data = [
+    chat,
+    { id: 'flux.2-pro', supported_apis: ['images.generations'] },
+    { id: 'jev-1.13', supported_apis: ['systemone'] },
+    { id: 'responses-only', supported_apis: ['responses'] },
+    { id: 'malformed', supported_apis: 'chat.completions' },
+    { id: 'unspecified' }
+  ]
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ data }))
+  assert.deepEqual(await fetchModelList(config, endpoints.models), [chat])
+  assert.deepEqual(await fetchModelList({ ...config, provider: 'custom' }, endpoints.models), data)
+})
+
 test('a successful HTTP status does not override a key or catalog error', async (t) => {
   t.mock.method(globalThis, 'fetch', async () =>
     Response.json({ error: { message: connection.apiKey }, data: [{ id: 'partial' }] })
