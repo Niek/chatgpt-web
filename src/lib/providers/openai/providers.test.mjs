@@ -9,6 +9,12 @@ import {
   providers
 } from './providers.ts'
 
+test('Infron is inferred from the exact gateway hostname only', () => {
+  assert.equal(inferProviderId('https://llm.onerouter.pro/v1/'), 'infron')
+  assert.equal(inferProviderId('https://llm.onerouter.pro.example'), 'custom')
+  assert.equal(inferProviderId('https://example.org/llm.onerouter.pro'), 'custom')
+})
+
 test('Atlas Cloud is inferred only from its exact API hostname', () => {
   assert.equal(inferProviderId('https://api.atlascloud.ai'), 'atlascloud')
   assert.equal(inferProviderId('https://API.ATLASCLOUD.AI/v1/'), 'atlascloud')
@@ -30,6 +36,22 @@ test('BF16.ai is inferred only from its exact API hostname', () => {
   assert.equal(inferProviderId('https://proxy.example/api.bf16.ai/v1'), 'custom')
   assert.equal(inferProviderId('https://api.bf16.ai.example/v1'), 'custom')
   assert.equal(inferProviderId('/api.bf16.ai/v1'), 'custom')
+})
+
+test('Wafer is inferred only from its exact API hostname', () => {
+  assert.equal(inferProviderId('https://pass.wafer.ai'), 'wafer')
+  assert.equal(inferProviderId('https://PASS.WAFER.AI/v1/'), 'wafer')
+  assert.equal(inferProviderId('https://proxy.example/pass.wafer.ai/v1'), 'custom')
+  assert.equal(inferProviderId('https://pass.wafer.ai.example/v1'), 'custom')
+  assert.equal(inferProviderId('/pass.wafer.ai/v1'), 'custom')
+})
+
+test('QuickSilver Pro is inferred only from its exact API hostname', () => {
+  assert.equal(inferProviderId('https://api.quicksilverpro.io'), 'quicksilverpro')
+  assert.equal(inferProviderId('https://API.QUICKSILVERPRO.IO/v1/'), 'quicksilverpro')
+  assert.equal(inferProviderId('https://proxy.example/api.quicksilverpro.io/v1'), 'custom')
+  assert.equal(inferProviderId('https://api.quicksilverpro.io.example/v1'), 'custom')
+  assert.equal(inferProviderId('/api.quicksilverpro.io/v1'), 'custom')
 })
 
 test('AtmoRouter is inferred only from its exact API hostname', () => {
@@ -63,6 +85,13 @@ test('custom keys stay with the same normalized base, including its path', () =>
     assert.equal(key, '')
     assert.equal(getProviderHeaders('custom', key).Authorization, undefined)
   }
+})
+
+test('Guts Verse is inferred only from its exact API hostname', () => {
+  assert.equal(inferProviderId('https://api.gutsverse.com'), 'gutsverse')
+  assert.equal(inferProviderId('https://API.GUTSVERSE.COM/v1/'), 'gutsverse')
+  assert.equal(inferProviderId('https://proxy.example/api.gutsverse.com/v1'), 'custom')
+  assert.equal(inferProviderId('https://api.gutsverse.com.example/v1'), 'custom')
 })
 
 test('a custom endpoint with a base URL is usable without an API key', () => {

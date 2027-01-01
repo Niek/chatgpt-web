@@ -27,5 +27,17 @@ export const fetchModelList = async (
   if (!Array.isArray(models) || models.some((m) => typeof m?.id !== 'string' || !m.id.trim())) {
     throw new Error('The provider returned an invalid models response.')
   }
+  if (connection.provider === 'infron') {
+    if (result.success !== true) throw new Error('Infron could not load the model list.')
+    // Infron also lists media and models that only support Responses.
+    return models.filter(
+      (model) =>
+        model.category_type === 'LLM' &&
+        !model.deprecated &&
+        !model.is_display_only &&
+        Array.isArray(model.supported_endpoint_types) &&
+        model.supported_endpoint_types.includes('openai')
+    )
+  }
   return models
 }

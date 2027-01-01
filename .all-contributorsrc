@@ -335,6 +335,28 @@
         "code",
         "test"
       ]
+    },
+    {
+      "login": "bynguts",
+      "name": "Muhammad Muqorrobin Al Anshori",
+      "avatar_url": "https://avatars.githubusercontent.com/u/205661157?v=4",
+      "profile": "http://gutsverse.com",
+      "contributions": [
+        "code",
+        "test",
+        "doc"
+      ]
+    },
+    {
+      "login": "technoabsurdist",
+      "name": "emilio andere",
+      "avatar_url": "https://avatars.githubusercontent.com/u/92827957?v=4",
+      "profile": "https://github.com/technoabsurdist",
+      "contributions": [
+        "code",
+        "test",
+        "doc"
+      ]
     }
   ],
   "files": [

@@ -8,9 +8,13 @@ export type ProviderId =
   | 'openrouter'
   | 'orcarouter'
   | 'martllm'
+  | 'infron'
   | 'atlascloud'
   | 'voight'
   | 'bf16'
+  | 'gutsverse'
+  | 'wafer'
+  | 'quicksilverpro'
   | 'atmorouter'
   | 'custom'
 
@@ -152,6 +156,16 @@ export const providers: Provider[] = [
     apiKeyUrl: 'https://martllm.com/dashboard/keys'
   },
   {
+    id: 'infron',
+    name: 'Infron',
+    apiBase: 'https://llm.onerouter.pro',
+    endpoints: openAiEndpoints,
+    documentationUrl: 'https://infron.ai/docs/frameworks-and-integrations/openai-sdk',
+    apiKeyUrl: 'https://infron.ai/dashboard/apiKeys',
+    compatibilityNotice:
+      'Infron publishes a public model list. Loading it does not verify your key or access to a particular model.'
+  },
+  {
     id: 'atlascloud',
     name: 'Atlas Cloud',
     apiBase: 'https://api.atlascloud.ai',
@@ -174,6 +188,30 @@ export const providers: Provider[] = [
     endpoints: openAiEndpoints,
     documentationUrl: 'https://bf16.ai/docs',
     apiKeyUrl: 'https://bf16.ai/docs/api-keys'
+  },
+  {
+    id: 'gutsverse',
+    name: 'Guts Verse',
+    apiBase: 'https://api.gutsverse.com',
+    endpoints: { ...openAiEndpoints, key: '/v1/key' },
+    documentationUrl: 'https://gutsverse.com/docs',
+    apiKeyUrl: 'https://gutsverse.com/console'
+  },
+  {
+    id: 'wafer',
+    name: 'Wafer',
+    apiBase: 'https://pass.wafer.ai',
+    endpoints: openAiEndpoints,
+    documentationUrl: 'https://docs.wafer.ai/serverless',
+    apiKeyUrl: 'https://app.wafer.ai'
+  },
+  {
+    id: 'quicksilverpro',
+    name: 'QuickSilver Pro',
+    apiBase: 'https://api.quicksilverpro.io',
+    endpoints: openAiEndpoints,
+    documentationUrl: 'https://quicksilverpro.io/docs/',
+    apiKeyUrl: 'https://quicksilverpro.io/dashboard/'
   },
   {
     id: 'atmorouter',
@@ -248,10 +286,14 @@ export const inferProviderId = (apiBase: string): ProviderId => {
     if (hostname === 'openrouter.ai') return 'openrouter'
     if (hostname === 'api.orcarouter.ai') return 'orcarouter'
     if (hostname === 'api.martllm.com') return 'martllm'
+    if (hostname === 'llm.onerouter.pro') return 'infron'
     if (hostname === 'api.openai.com') return 'openai'
     if (hostname === 'api.atlascloud.ai') return 'atlascloud'
     if (hostname === 'gateway.voight.xyz') return 'voight'
     if (hostname === 'api.bf16.ai') return 'bf16'
+    if (hostname === 'api.gutsverse.com') return 'gutsverse'
+    if (hostname === 'pass.wafer.ai') return 'wafer'
+    if (hostname === 'api.quicksilverpro.io') return 'quicksilverpro'
     if (hostname === 'atmorouter.dev') return 'atmorouter'
     return 'custom'
   } catch {
