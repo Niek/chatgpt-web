@@ -30,6 +30,7 @@ import {
 import { getChatModelOptions, getModelDetail, getTokens } from './Models'
 import { getImageEndpoint } from './ApiUtil'
 import { getProvider } from './providers/openai/providers'
+import { supportsStreaming } from './providers/openai/util'
 
 const getImageModelHelp = (): string => {
   const provider = getProvider(getProviderId())
@@ -480,6 +481,8 @@ const chatSettingsList: ChatSetting[] = [
     name: 'Stream Response',
     title: 'Stream responses as they are generated.',
     type: 'boolean',
+    disabledReason: ({ model }) =>
+      supportsStreaming(model) ? undefined : 'This model does not support streaming.',
     hide: hideModelSetting
   },
   {

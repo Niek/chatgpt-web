@@ -18,6 +18,9 @@
   let { setting, chatSettings, chat, chatDefaults, refreshSettings, onchange }: Props = $props()
   const chatId = $derived(chat.id)
   const show = $derived(typeof setting.hide !== 'function' || !setting.hide(chatId, setting))
+  const disabledReason = $derived(
+    setting.type === 'boolean' ? setting.disabledReason?.(chatSettings) : undefined
+  )
   const header = $derived(valueOf(chatId, setting.header))
   const headerClass = $derived(valueOf(chatId, setting.headerClass))
   const placeholder = $derived(valueOf(chatId, setting.placeholder))
@@ -137,11 +140,15 @@
             title={setting.title}
             class="checkbox"
             id="settings-{setting.key}"
-            checked={!!chatSettings[setting.key]}
+            disabled={!!disabledReason}
+            checked={!disabledReason && !!chatSettings[setting.key]}
             onclick={(e) => queueSettingValueChange(e, setting)}
           />
           {setting.name}
         </label>
+        {#if disabledReason}
+          <p class="help">{disabledReason}</p>
+        {/if}
       </div>
     {:else if setting.type === 'textarea'}
       <div class="field is-normal" style="width:100%">

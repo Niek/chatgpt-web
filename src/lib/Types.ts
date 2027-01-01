@@ -190,6 +190,7 @@ export type ChatSortOption = SelectOption & {
 
 type SettingBoolean = {
   type: 'boolean'
+  disabledReason?: (settings: ChatSettings) => string | undefined
 }
 
 export type SettingSelect = {

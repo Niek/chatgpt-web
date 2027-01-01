@@ -23,6 +23,7 @@ import { get } from 'svelte/store'
 import { getLeadPrompt, getModelDetail } from './Models'
 import { imageRequest } from './providers/openai/request'
 import { resolveImageModel } from './providers/openai/providers'
+import { getSupportedModels, supportsStreaming } from './providers/openai/util'
 
 /**
  * Builds prompts, applies token limits and sends chat or image requests.
@@ -148,6 +149,12 @@ export class ChatRequest {
     }
 
     const model = await this.getModel()
+    // Reopened chats can send before the model picker has loaded the catalog.
+    if (opts.streaming) {
+      await getSupportedModels(this.controller.signal)
+      if (this.controller.signal.aborted) return rejectPrompt('User aborted request.')
+      if (!supportsStreaming(model)) opts = { ...opts, streaming: false }
+    }
     const modelDetail = getModelDetail(model)
     const maxTokens = getModelMaxTokens(model)
 

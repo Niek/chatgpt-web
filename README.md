@@ -47,6 +47,7 @@ The setup screen has presets for:
 - [Guts Verse](https://gutsverse.com/docs)
 - [Wafer](https://docs.wafer.ai/serverless)
 - [QuickSilver Pro](https://quicksilverpro.io/docs/)
+- [AtmoRouter](https://atmorouter.dev/docs)
 - Any custom OpenAI-compatible API
 
 Anthropic's compatibility layer is intended primarily for testing and comparison. Some OpenAI request fields are ignored or translated; see [Anthropic's compatibility documentation](https://platform.claude.com/docs/en/cli-sdks-libraries/libraries/openai-sdk) for the current limitations.
@@ -191,6 +192,7 @@ Install the [Tauri platform prerequisites](https://v2.tauri.app/start/prerequisi
       <td align="center" valign="top" width="14.28%"><a href="http://gutsverse.com"><img src="https://avatars.githubusercontent.com/u/205661157?v=4&size=100" width="100px" height="100px" alt="Muhammad Muqorrobin Al Anshori"/><br /><sub><b>Muhammad Muqorrobin Al Anshori</b></sub></a><br /><a href="https://github.com/Niek/chatgpt-web/commits?author=bynguts" title="Code">💻</a> <a href="https://github.com/Niek/chatgpt-web/commits?author=bynguts" title="Tests">⚠️</a> <a href="https://github.com/Niek/chatgpt-web/commits?author=bynguts" title="Documentation">📖</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/technoabsurdist"><img src="https://avatars.githubusercontent.com/u/92827957?v=4&size=100" width="100px" height="100px" alt="emilio andere"/><br /><sub><b>emilio andere</b></sub></a><br /><a href="https://github.com/Niek/chatgpt-web/commits?author=technoabsurdist" title="Code">💻</a> <a href="https://github.com/Niek/chatgpt-web/commits?author=technoabsurdist" title="Tests">⚠️</a> <a href="https://github.com/Niek/chatgpt-web/commits?author=technoabsurdist" title="Documentation">📖</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/meridah7"><img src="https://avatars.githubusercontent.com/u/149539994?v=4&size=100" width="100px" height="100px" alt="meridah7"/><br /><sub><b>meridah7</b></sub></a><br /><a href="https://github.com/Niek/chatgpt-web/commits?author=meridah7" title="Code">💻</a> <a href="https://github.com/Niek/chatgpt-web/commits?author=meridah7" title="Tests">⚠️</a> <a href="https://github.com/Niek/chatgpt-web/commits?author=meridah7" title="Documentation">📖</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://atmorouter.dev/"><img src="https://avatars.githubusercontent.com/u/182411926?v=4&size=100" width="100px" height="100px" alt="atmorouter.dev"/><br /><sub><b>atmorouter.dev</b></sub></a><br /><a href="https://github.com/Niek/chatgpt-web/commits?author=atmorouterdev" title="Code">💻</a> <a href="https://github.com/Niek/chatgpt-web/commits?author=atmorouterdev" title="Tests">⚠️</a> <a href="https://github.com/Niek/chatgpt-web/commits?author=atmorouterdev" title="Documentation">📖</a></td>
     </tr>
   </tbody>
 </table>
