@@ -32,6 +32,14 @@ test('BF16.ai is inferred only from its exact API hostname', () => {
   assert.equal(inferProviderId('/api.bf16.ai/v1'), 'custom')
 })
 
+test('AtmoRouter is inferred only from its exact API hostname', () => {
+  assert.equal(inferProviderId('https://atmorouter.dev'), 'atmorouter')
+  assert.equal(inferProviderId('https://ATMOROUTER.DEV/v1/'), 'atmorouter')
+  assert.equal(inferProviderId('https://proxy.example/atmorouter.dev/v1'), 'custom')
+  assert.equal(inferProviderId('https://atmorouter.dev.example/v1'), 'custom')
+  assert.equal(inferProviderId('/atmorouter.dev/v1'), 'custom')
+})
+
 test('a saved key is scoped to both the provider and its configured base', () => {
   const apiBase = 'https://api.openai.com'
   const saved = { provider: 'openai', apiBase, apiKey: 'secret' }
