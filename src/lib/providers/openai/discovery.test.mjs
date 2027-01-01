@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { fetchModelList, fetchProviderJson } from './discovery.ts'
+import { fetchModelList, fetchProviderJson, indexModels } from './discovery.ts'
 import { getProvider } from './providers.ts'
 
 const { id: provider, apiBase, endpoints } = getProvider('voight')
@@ -16,6 +16,7 @@ test('Infron keeps qualified chat IDs and rejects a failed catalog', async (t) =
   }
   const data = [
     chat,
+    { ...chat, id: 'z-ai/glm-5', supports_streaming: false },
     { ...chat, id: 'image', category_type: 'Text to Image' },
     { ...chat, id: 'preview', is_display_only: true },
     { ...chat, id: 'legacy', deprecated: true },
@@ -27,9 +28,27 @@ test('Infron keeps qualified chat IDs and rejects a failed catalog', async (t) =
     assert.equal(options.headers.Authorization, 'Bearer fixture')
     return Response.json({ success, data })
   })
-  assert.deepEqual(await fetchModelList(config, infron.endpoints.models), [chat])
+  const models = await fetchModelList(config, infron.endpoints.models)
+  assert.deepEqual(models, [chat, data[1]])
+  assert.deepEqual(indexModels(models), {
+    'openai/gpt-4o-mini': { supportsStreaming: true },
+    'z-ai/glm-5': { supportsStreaming: false }
+  })
   success = false
   await assert.rejects(fetchModelList(config, infron.endpoints.models), /Infron/)
+})
+
+test('only an explicit false disables streaming for the exact catalog ID', () => {
+  const catalog = indexModels([
+    { id: 'a/model', supports_streaming: false },
+    { id: 'b/model', supports_streaming: true },
+    { id: 'a/model-v2' },
+    { id: 'unknown', supports_streaming: null }
+  ])
+  assert.equal(catalog['a/model'].supportsStreaming, false)
+  assert.equal(catalog['b/model'].supportsStreaming, true)
+  assert.equal(catalog['a/model-v2'].supportsStreaming, true)
+  assert.equal(catalog.unknown.supportsStreaming, true)
 })
 
 test('a successful HTTP status does not override a key or catalog error', async (t) => {
