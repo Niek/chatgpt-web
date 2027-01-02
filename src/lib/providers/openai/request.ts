@@ -1,4 +1,3 @@
-import { EventStreamContentType, fetchEventSource } from '@microsoft/fetch-event-source'
 import type { ChatCompletionResponse } from '../../ChatCompletionResponse'
 import type { ChatRequest } from '../../ChatRequest.svelte'
 import { getEndpoint } from '../../Models'
@@ -6,7 +5,7 @@ import { getApiBase, getApiKey, getProviderId } from '../../Storage'
 import type { ChatCompletionOpts, GeneratedImage, Request, Usage } from '../../Types'
 import { getImageEndpoint } from '../../ApiUtil'
 import { getProvider, getProviderHeaders, joinApiUrl, resolveImageModel } from './providers'
-import { parseStreamChunk } from './stream'
+import { readChatStream } from './stream'
 
 export const chatRequest = async (
   request: Request,
@@ -21,9 +20,12 @@ export const chatRequest = async (
     chatRequest.updating = false
     chatRequest.updatingMessage = ''
     chatResponse.updateFromError('User aborted request.')
-    signal.removeEventListener('abort', abortListener)
   }
-  signal.addEventListener('abort', abortListener)
+  if (signal.aborted) {
+    abortListener()
+    return chatResponse
+  }
+  signal.addEventListener('abort', abortListener, { once: true })
   const fetchOptions = {
     method: 'POST',
     headers: getProviderHeaders(getProviderId(), getApiKey()),
@@ -32,60 +34,33 @@ export const chatRequest = async (
   }
 
   if (opts.streaming) {
-    /**
-     * Streaming request/response
-     * We'll get the response a token at a time, as soon as they are ready
-     */
-    chatResponse.onFinish(() => {})
-    fetchEventSource(getEndpoint(model), {
-      ...fetchOptions,
-      openWhenHidden: true,
-      onmessage(ev) {
-        // The response is finished by finish_reason or onclose.
-        const data = parseStreamChunk(ev.data)
-        if (data === undefined) return
-        window.setTimeout(() => {
-          // A previous chunk may have finished, failed, or been aborted while this one waited.
+    // Return the response immediately so callers can observe the stream as it arrives.
+    fetchOptions.headers.Accept = 'text/event-stream'
+    fetch(getEndpoint(model), fetchOptions)
+      .then(async (response) => {
+        const mime = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
+        if (!response.ok || mime !== 'text/event-stream' || !response.body) {
+          return chatRequest.handleError(response)
+        }
+        await readChatStream(response.body, (data) => {
           if (signal.aborted || chatResponse.hasError() || chatResponse.hasFinished()) return
-
-          // Remove updating indicator
           chatRequest.updating = 1 // hide indicator, but still signal we're updating
           chatRequest.updatingMessage = ''
           chatResponse.updateFromAsyncResponse(data)
-        }, 1)
-      },
-      onclose() {
-        chatResponse.updateFromClose()
-      },
-      onerror(err) {
-        console.error(err)
-        throw err
-      },
-      async onopen(response) {
-        if (
-          response.ok &&
-          response.headers.get('content-type')?.startsWith(EventStreamContentType)
-        ) {
-          // everything's good
-        } else {
-          // client-side errors are usually non-retriable:
-          await chatRequest.handleError(response)
-        }
-      }
-    }).catch((err) => {
-      chatResponse.updateFromError(err.message)
-    })
+        })
+        if (!signal.aborted) chatResponse.updateFromClose()
+      })
+      .catch((err) => {
+        if (!signal.aborted) chatResponse.updateFromError(err.message)
+      })
+      .finally(() => signal.removeEventListener('abort', abortListener))
   } else {
-    /**
-     * Non-streaming request/response
-     * We'll get the response all at once, after a long delay
-     */
-    const response = await fetch(getEndpoint(model), fetchOptions)
-    if (!response.ok) {
-      await chatRequest.handleError(response)
-    } else {
-      const json = await response.json()
-      chatResponse.updateFromSyncResponse(json)
+    try {
+      const response = await fetch(getEndpoint(model), fetchOptions)
+      if (!response.ok) await chatRequest.handleError(response)
+      else chatResponse.updateFromSyncResponse(await response.json())
+    } finally {
+      signal.removeEventListener('abort', abortListener)
     }
   }
   return chatResponse
@@ -158,8 +133,6 @@ export const imageRequest = async (
     n: count,
     ...(provider.image?.responseFormat ? { response_format: provider.image.responseFormat } : {})
   }
-  // fetchEventSource doesn't seem to throw on abort,
-  // so we deal with it ourselves
   const signal = chatRequest.controller.signal
   const abortListener = () => {
     chatRequest.updating = false
