@@ -24,7 +24,6 @@
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@fullhuman/postcss-purgecss": "^9.1.0",
     "@humanspeak/svelte-markdown": "^2.5.1",
-    "@microsoft/fetch-event-source": "^2.0.1",
     "@sveltejs/ts-content-mapper": "^0.2.2",
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tauri-apps/cli": "^2.13.1",
@@ -51,7 +50,8 @@
     "svelte-use-click-outside": "^1.1.0",
     "typescript": "^7.1.2",
     "uuid": "^14.0.3",
-    "vite": "^8.4.6"
+    "vite": "^8.4.6",
+    "fetch-sse-kit": "^0.1.0"
   },
   "allowScripts": {
     "fsevents": false

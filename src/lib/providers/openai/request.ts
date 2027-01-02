@@ -1,4 +1,4 @@
-import { EventStreamContentType, fetchEventSource } from '@microsoft/fetch-event-source'
+import { EventStreamContentType, fetchEventSource } from 'fetch-sse-kit'
 import type { ChatCompletionResponse } from '../../ChatCompletionResponse'
 import type { ChatRequest } from '../../ChatRequest.svelte'
 import { getEndpoint } from '../../Models'
